@@ -44,6 +44,10 @@ better to work on new standards version with new model").
   session that cannot edit. Both prompts say so now, and one grader; the pass conditions stand. Three
   runs of three each. $8.38, of the $10 the owner allowed.
 - **The banner** rebuilt with `v4.2.0`, fonts and tool downloaded on the owner's yes.
+- **Released**, checked after the merge: pull request #57 merged into `main` as `a533f7f` (a merge
+  commit, after its checks passed); `main` holds the same tree that was tested, reads
+  `**Version:** 4.2.0` and has thirteen skills; CI on `main` succeeded; issues #46 to #56 closed. No
+  tag, as before.
 
 **The mistakes worth keeping.**
 - **A check written for a fault must be tried on the page that had it.** Two layout checks passed on

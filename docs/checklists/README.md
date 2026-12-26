@@ -16,12 +16,11 @@
 <!-- open-runs: written by the script -->
 | Run | Open since | Closes when | Left | Yours | Built, not seen | Held |
 | --- | --- | --- | --- | --- | --- | --- |
-| [release/4.2.0](release/4.2.0.md) | 26 Dec 2026 | 4.2.0 is on `main` | 3 | 0 | 0 | 0 |
 | [release/4.3.0](release/4.3.0.md) | 26 Dec 2026 | 4.3.0 is on `main` | 0 | 0 | 6 | 0 |
 <!-- /open-runs -->
 
 ## Closed runs
 
 <!-- closed-runs: written by the script -->
-None yet.
+- [release/4.2.0](release/4.2.0.md): closed 26 Dec 2026, 26 done
 <!-- /closed-runs -->

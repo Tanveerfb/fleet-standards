@@ -10,7 +10,9 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 
 **State:** **v4.2.0 · Satluj is released to `main`** by the 2026-12-26 checkpoint's `git CPR max`,
 as a merge pull request from the working branch `claude/new-project-mockup-zp2h2z` (local branch
-`v4.0.0`, its name from an earlier release).
+`v4.0.0`, its name from an earlier release): #57, merged as `a533f7f`, CI green on `main`, issues
+#46 to #56 closed. This line came in the checkpoint's follow-up commit, so it is on the working
+branch, not yet on `main`.
 **Next:** nothing is in flight. The four repositories that tested it (`toll-kits`, `godot-toll`, the
 Tinker Together site and its admin) hold copies from before the last fixes: a second sync after the
 plugin updates brings them. The update check tells every project by itself.
