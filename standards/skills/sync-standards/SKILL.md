@@ -372,6 +372,16 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    fleet's), say how the two differ and offer to retire it in the same change: left in place,
    it refuses the reason the fleet's hook asks for. Its removal is the owner's yes.
 
+   **r. The skill index (§DOCS).** *If the project has skills of its own* (folders in
+   `.claude/skills/` that `copied.json` does not list) *and no `docs/skills.md`,* offer it.
+   On a yes: add `.claude/usage.log` to `.gitignore` (the use log writes nothing until it is
+   there), then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/skill-index.mjs" "<project root>"
+   --write`. *If the index is there and `.gitignore` lacks the line,* offer the line. Put the
+   flags the script prints in the report as they are, and say that `skill-audit` is how to act
+   on them: **a sync never audits a skill, fixes one or removes one.** A project with only
+   fleet copies is offered nothing, but still gets the `.gitignore` line on a yes where it
+   has check (p)'s line, so its top-model calls are recorded.
+
    **A release that needs a new check adds it here**, as the next letter, and names it in its
    changelog entry's *What a project must change* list, so every later sync runs it and a
    project several versions behind takes the same path.

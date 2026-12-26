@@ -93,26 +93,13 @@ for (const f of [".claude-plugin/marketplace.json", "standards/.claude-plugin/pl
 
 // ---------------------------------------------------------------------------------------------
 section("Skill frontmatter");
-// Codex skips a skill whose description is over 1,024 characters, silently. The budget keeps
-// headroom so one more trigger phrase cannot push a skill over the edge.
-const DESCRIPTION_BUDGET = 800;
+// The same shape test a project's skills get (skill-shape.mjs), strict: these run in every agent.
+const { frontmatter, shapeProblems, triggers, DESCRIPTION_BUDGET } = await import(pathToFileURL(join(S, "scripts", "skill-shape.mjs")).href);
 for (const name of readdirSync(join(S, "skills"))) {
-  // A Windows checkout with autocrlf has CRLF in the working tree; the frontmatter is the same.
-  const text = readFileSync(join(S, "skills", name, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
-  const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
-  const skillName = /^name:\s*(.+)$/m.exec(front)?.[1]?.trim();
-  const description = /^description:\s*(.+)$/m.exec(front)?.[1]?.trim() ?? "";
-  check(`${name}: name matches its folder`, skillName === name, `name is "${skillName}"`);
-  check(
-    `${name}: description ${description.length} chars, budget ${DESCRIPTION_BUDGET}`,
-    description.length > 0 && description.length <= DESCRIPTION_BUDGET,
-    description.length > 1024 ? "over Codex's 1,024 limit" : "trim it",
-  );
-  // An unquoted YAML value cannot hold ": " or " #", or start with a quote or an indicator.
-  // Claude Code then loads the skill with empty metadata, silently: it never appears in a
-  // session's skill list. checkpoint and relay shipped that way until v3.9.0.
-  const unsafe = /: | #/.exec(description)?.[0] ?? /^["'`@%&*!|>{\[]/.exec(description)?.[0];
-  check(`${name}: description is a plain YAML value`, !unsafe, `contains ${JSON.stringify(unsafe)} — reword it`);
+  const text = readFileSync(join(S, "skills", name, "SKILL.md"), "utf8");
+  const { description, plain } = frontmatter(text);
+  const problems = shapeProblems(name, text, { strict: true });
+  check(`${name}: loads everywhere, ${triggers(description).length} trigger phrases, description ${description.length} of ${DESCRIPTION_BUDGET}`, plain && problems.length === 0, problems.map((p) => p.join(": ")).join("; "));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -662,8 +649,10 @@ if (section("Skill copies (standards/scripts/copy-skills-to-project.mjs)")) {
   const texts = skills.map((s) => readFileSync(join(project, ".claude", "skills", s, "SKILL.md"), "utf8"));
   check("no ${CLAUDE_PLUGIN_ROOT}/ path survives the rewrite", texts.every((t) => !t.includes("${CLAUDE_PLUGIN_ROOT}/")));
   const paths = [...new Set(texts.flatMap((t) => [...t.matchAll(/\.claude\/fleet\/[A-Za-z0-9./_-]*[A-Za-z0-9]/g)].map((m) => m[0])))];
-  const missing = paths.filter((p) => !p.startsWith(".claude/fleet/scripts/") && !existsSync(join(project, p)));
-  check(`every rewritten path exists (${paths.length} checked; scripts run from the clone by design)`, missing.length === 0, missing.join(", "));
+  // sync-standards runs these from a clone of the master, never from the project's copy.
+  const fromTheClone = ["check-rules-version.mjs", "copy-skills-to-project.mjs", "install-skills.mjs"].map((f) => `.claude/fleet/scripts/${f}`);
+  const missing = paths.filter((p) => !fromTheClone.includes(p) && !existsSync(join(project, p)));
+  check(`every rewritten path exists (${paths.length} checked; ${fromTheClone.length} scripts run from the clone by design)`, missing.length === 0, missing.join(", "));
   appendFileSync(join(project, ".claude", "skills", "relay", "SKILL.md"), "local edit\n");
   check("a copy edited in place is caught by --check", copy("--check").status === 1);
   check("a project with no rules file: exit 2", run("node", [script, join(scratch, "none")]).status === 2);

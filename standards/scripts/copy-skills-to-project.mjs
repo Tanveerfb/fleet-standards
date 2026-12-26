@@ -213,8 +213,10 @@ const HOOKS = [
   { file: "use-log.mjs", event: "UserPromptExpansion", args: " --project-copy" },
   { file: "use-log.mjs", event: "PostToolUse", matcher: "Agent|Task", args: " --project-copy" },
 ];
+// What the copied skills run in the project itself, where a cloud session has no plugin.
+const PROJECT_SCRIPTS = ["skill-index.mjs", "skill-shape.mjs"];
 const commandOf = (file, args = "") => `node "$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/${file}"${args}`;
-for (const file of new Set([...HOOKS.map((h) => h.file), "hook-lib.mjs"])) {
+for (const file of new Set([...HOOKS.map((h) => h.file), "hook-lib.mjs", ...(hooksOnly ? [] : PROJECT_SCRIPTS)])) {
   planned.push([join(project, ".claude", "fleet", "scripts", file), master("scripts", file)]);
 }
 const settingsPath = join(project, ".claude", "settings.json");

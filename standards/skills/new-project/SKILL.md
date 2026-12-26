@@ -77,7 +77,7 @@ hook needs a repository, and nothing is committed until the owner's first checkp
 project's folder is made by `create-next-app <name>`, run from the folder that will hold
 it, so there `git init` comes after the scaffold, inside `<name>`. A
 `.gitignore` that covers `.env*` and `.secrets/` (§SECURITY), with an `!.env.example`
-exception where the kind keeps one.
+exception where the kind keeps one, and `.claude/usage.log`, the fleet's local use log.
 
 **Web project.** Check the current options first (`pnpm dlx create-next-app@latest --help`)
 — flags change (§PACKAGES). As of this writing, with pnpm, the manager for a new project

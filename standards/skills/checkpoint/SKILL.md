@@ -137,14 +137,36 @@ after the docs and git are safe. Note the proposals now, while the session is fr
 - **Approved improvements** are made in place
 - **An approved new skill is written in this checkpoint**, not deferred — the session that
   did the work is the one that knows it. Follow the house shape of the project's other skills,
-  or the fleet skills when there are none: a `description` with the phrases that should
+  or the fleet skills when there are none: a `description` that quotes the phrases that should
   trigger it, then the steps, then the traps. Name it in `CLAUDE.md` where the project lists
-  its skills
+  its skills. **Before the checkpoint ends it passes the shape test**, with its trigger
+  phrases, and gets its index row (2d): `skill-index.mjs … --shape <name>`, then `--write`.
+  A skill with no trigger phrase is a skill nobody runs
 - **A declined new skill** gets a one-line `decisions.md` entry — the idea, and that the owner
   declined it — so no later checkpoint proposes it again
 
 Approved changes are committed as Step 9 says. If there is nothing that meets the bar, Step
 9 leaves the question out — don't manufacture something to improve or create.
+
+### 2d — The skill index, and the subagent calls to report
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/skill-index.mjs" "<project root>" --write
+```
+
+On a project with skills of its own it folds the use log into `docs/skills.md` (§DOCS) and
+prints the flags; elsewhere it writes no index. `--file <path>` where the document map keeps
+the index somewhere else. What it prints goes in Step 8's report, and nowhere else:
+
+- **the flags, as a count in one line** ("Skills: 2 flagged; say *skill audit* to review").
+  They are a prompt to look, never a question in Step 9 and never a verdict;
+- **each `~ top-model subagent` line**, with its reason (§AGENTS: the owner is told). One with
+  no reason is said plainly.
+
+A project whose `docs/skills.md` does not exist yet gets it from `sync-standards`, not here:
+if the project has skills of its own and no index, say so in Step 8 in a line, and run the
+command without `--write`. A session that used a skill where no hook runs (another agent) adds
+the use by hand: the date with `(reported)` after it.
 
 ## Step 3 — Write/update the deep documentation
 
@@ -279,7 +301,7 @@ untrue or incomplete:
   the session removed.
 
 **Then §DOCS's set, row for row** — each when its "Updated when" happened this session
-(`docs/STATUS.md`, `docs/log.md` and `docs/record/` are Step 3's):
+(`docs/STATUS.md`, `docs/log.md` and `docs/record/` are Step 3's, `docs/skills.md` Step 2d's):
 
 - **`conventions.md`** — a decision changed: an exception the owner granted, a choice
   specific to this project, the profile block or Python's shape, a row of the document map.
@@ -520,8 +542,11 @@ Tell the user, briefly:
   history moved, and where to.
 - Trello: cards created, moved and ticked, plus any correction where the board disagreed with
   the doc — or "no board", or "Trello tools unavailable".
+- Skills and subagents, where Step 2d printed anything: the flags as a count in a line, and
+  each top-model subagent call with its reason.
 - Git outcome: committed+pushed (with the hash and ref range) / committed only / left
   uncommitted / not a repo. Mention a triggered deploy if the branch auto-builds.
+
 Keep this confirmation short — the checkpoint's value is in the files it wrote, not in a long
 chat summary repeating them.
 

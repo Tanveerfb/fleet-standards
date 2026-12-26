@@ -110,6 +110,7 @@ when it is updated.
 | `roadmap.md` | Phases. Slow moving | A phase changes |
 | `docs/architecture.md` | The map: modules, what each owns and depends on, data flow, where to find things (§SCALE) | A module is added, moved or removed |
 | `docs/specs/<feature>.md` | A feature or upgrade planned before it is built (§SPECS) | Written when planned; status kept current until built |
+| `docs/skills.md` | The skill index: the project's own skills, what sets each off, when it last ran | Every checkpoint, by script, where the project has skills of its own |
 
 **Every file answers "who updates this and when", or it gets deleted.** An
 unmaintained document is not neutral — it is a confidently wrong instruction.
