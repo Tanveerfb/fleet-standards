@@ -13,6 +13,61 @@ relocation, never summarising.***
 
 ---
 
+### 2026-12-26 — v4.2.0: eleven proposals, checklists, the skill audit, and three pilots
+
+Commits `c3653b9` to the release commit, 25 of them, and this one; pushed to
+`claude/new-project-mockup-zp2h2z`. Then `git CPR max`: this checkpoint and the release, a merge
+pull request into `main`. The same session, resumed a month after v4.1.0, on Opus 5.6 ("what's
+better to work on new standards version with new model").
+
+- **Relay first:** nothing had moved in the repository. Outside it, much of v4.1.0's *not verified*
+  list had cleared itself: the update check had told thirteen projects, and eighteen were on 4.1.0.
+- **The plan** was the owner's, made with Fable on 2026-12-21, in three documents. Checked against
+  this repository and Claude Code's documentation, it left four questions; #56 had been raised since
+  and joined. `docs/specs/v4.2.md` and its companions.
+- **Built, phases 1 to 9:** #55, #56, #50, #52; #54 with a default model, a light guard and the use
+  log; the skill index; §CHECKLISTS, its wording approved by the owner, with this release as its
+  first run; #46, #47, #48, #49, #51; #53 with its script; `skill-audit`; the checkpoint's one
+  question box; eight eval cases. The core went from 34,099 bytes to 39,836.
+- **The proof of #54 came before its script:** three small sessions showed the default moving a
+  general-purpose helper and not Plan, and gave the real hook inputs, one of which the reference does
+  not document. It cost $0.72 where a few cents had been said.
+- **Three pilots** (`docs/audits/2026-12-26-pilot-4.2.md`): `toll-kits` found twelve faults, the
+  Tinker Together site and admin fourteen in two rounds, `godot-toll` ten. The client pilot was
+  skipped by the owner: holidays, no client project active. The first pilot's fixes were made in a
+  separate worktree, because the second was still reading this folder; the third pilot was not
+  spared that, and reported it (G3).
+- **The suite runs in parts:** 24 seconds became about 8, the same 310 checks compared by name, now
+  442.
+- **Evals:** all twenty-five for $6.89, twenty-three passing. The two others gave right answers to
+  unclear questions: one took the empty test folder for the project, one took "read-only" for a
+  session that cannot edit. Both prompts say so now, and one grader; the pass conditions stand. Three
+  runs of three each. $8.38, of the $10 the owner allowed.
+- **The banner** rebuilt with `v4.2.0`, fonts and tool downloaded on the owner's yes.
+
+**The mistakes worth keeping.**
+- **A check written for a fault must be tried on the page that had it.** Two layout checks passed on
+  a page made here and missed both faults on the site they came from, until the site's session put
+  the faults back.
+- **A sweep can measure the waiting room.** The first real one called nine good pictures broken, on
+  pages whose content had not arrived.
+- **An empty value read back as data.** The skill index wrote "nothing yet" for a date, read it back
+  as one, and would never have counted a use. Found while fixing the first pilot's faults, and by
+  the second pilot on its own.
+- **A rule remembered from an older version was wrong:** the index first said all twenty-one of
+  `toll-kits`' skills did not load, from a YAML fault Claude Code has since learned to read. One
+  small experiment settled it.
+- A commit was pushed with a broken link, because the tests read tracked files and the new one was
+  not staged. Tests run after `git add` now, and the commit waits for them.
+- Two private projects were named in this public file for one commit (`c3653b9`), taken out in the
+  next (`3ca55fd`); the names stay in the history.
+- The credential hook was off in this clone until late in the day. The suite runs the same hook over
+  every tracked file, so nothing got through, but nobody would have known.
+
+**Process X:** not run this session.
+
+---
+
 ### 2026-11-27 — v4.1.0: nine proposals, checkpoint and relay, two real syncs, the update check
 
 Commits `35ad557` to `16c8a50`, 41 of them (one is the merge of pull request #40's branch),
