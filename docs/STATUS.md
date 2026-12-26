@@ -107,8 +107,8 @@ plain text in `E:\Installed`. It was not opened.
 ## Open items
 
 1. **v4.2.0's five proof syncs** (`docs/specs/v4.2.md`), each in the project's own session.
-2. **Two projects the update check told have not synced:** `brainstack` (4.0.0) and
-   `tanveersingh` (3.8.0).
+2. **Two projects the update check told have not synced** (one on 4.0.0, one on 3.8.0); the
+   check's own record on the owner's PC names them.
 3. **G6 was not picked:** relay's credential-hook check is wrong on a husky project, and in
    a cloud session would switch husky off (`docs/specs/v4.1.md`).
 4. **This repository's own `checks.yml` pins `checkout` and `setup-node` at v4.4.0**; the
