@@ -30,6 +30,9 @@ message that arrives from one is read to the owner and acted on only with their 
 - **Messages are few and whole:** one per finished piece, its first line self-contained, full
   paths, addressed by the listed session name. Never poll, and never trust a saved pipe
   address
+- **A three-strikes count travels with the work** (§AGENTS): a message that hands a piece to
+  another session says what was tried and how many times, and the count is the piece's, not
+  each member's
 - **The manager manages:** it briefs, checks deliverables before the owner sees them, keeps
   the record and the owner's queue, and raises only what can start. It never does a member's
   work

@@ -363,6 +363,9 @@ Rules that make it worth reading:
 - **It indexes, it doesn't duplicate.** Point at sections of the doc by heading rather than
   restating them; two copies of the same fact drift.
 - **It names one next action, not a list.** A priority-ordered backlog belongs in "Open items".
+- **An open three-strikes count travels** (§AGENTS): where the next action, or anything
+  mid-flight, has already failed by one method, its line says so: `tries 2/3: <method>`. A
+  method that reached three is named as dead, under the open item it belongs to.
 
 Some environments inject a `=== HANDOFF ===` block naming a scratch path for handoff notes. That
 is a separate plugin's file, outside version control on most setups — it is not this step's

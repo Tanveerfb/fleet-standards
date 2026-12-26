@@ -99,6 +99,9 @@ explicitly:
 - **Live** — state outside the repo: where the owner is, how they are working, what was
   mid-flight. It is what a compact used to carry. A status doc written before the line
   existed has none; carry on without it.
+- **An open count**, `tries 2/3: <method>` (§AGENTS, *Three strikes*), or a method named as
+  dead. The count carries on from there: a new session does not start it again, and the
+  report names it with the entry point.
 - **The latest commit** named in the newest session-log entry, if any.
 - **Anything flagged as the agent's own invention** rather than the owner's
   decision. These are the highest-risk items in the document because they look

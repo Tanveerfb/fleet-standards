@@ -170,6 +170,16 @@ issues is the churn, status is the current position.
 - **Never present a problem without a direction out of it.** Every issue comes
   with at least one proposed fix, its trade-off, and a recommendation. A list of
   problems with no proposed solutions is not a useful report
+- **Three strikes, then a new way.** When the same method has failed three times on the same
+  piece of work, the method is dead: never a fourth try, unless the owner asks for that try. A
+  try is the same approach run again, small changes included (another seed, a reworded prompt,
+  one more patch on the same line, the same command with another flag). The next step is one of
+  four: a different method, the piece started over from scratch, the piece dropped, or the
+  question taken to the owner with what was tried (§ASK). Look in the project's records for a
+  method that already worked before inventing one, and say in a line how the new one differs.
+  **The count and the method are written where the work is tracked** (its checklist row, the
+  spec, the issue, `docs/STATUS.md`: `tries 2/3: <method>`), so a compact, a new session or a
+  handoff does not reset it, and a dead method is recorded so it is not retried later
 - Use the question tool for decisions that are the owner's to make (§ASK)
 - Do not create pages or routes absent from the project's documentation.
   Propose them
