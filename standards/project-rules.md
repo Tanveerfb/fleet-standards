@@ -334,10 +334,13 @@ does not restate them.
   HTML in a web project (`rules/web.md`), engine screenshots in a game (`rules/game.md`),
   rendered files for fixed-size media (`rules/non-application.md`). Animation is decided
   here (`rules/ui.md` §MOTION)
-- **A locked design is recorded.** The approved mockup moves to `docs/design/<name>.html` —
-  committed, and outside anything deployed — with a dated `decisions.md`
-  entry naming it. Building follows the locked mockup; changing a locked design takes a new
-  mockup round
+- **A locked design is recorded.** The approved mockup moves to `docs/design/` — committed,
+  and outside anything deployed — with a dated `decisions.md` entry naming it: one static page
+  as `docs/design/<name>.html`, or, for a mockup made on a Design canvas, the canvas's source
+  files in `docs/design/<name>/` with one picture per locked artboard (the source renders only
+  in the canvas) and a `README.md` naming what was picked, per component where a round offered
+  options, and linking the live canvas. Building follows the locked mockup; changing a locked
+  design takes a new mockup round
 - **Mobile is first-class** — it must work properly on a phone, not merely not break
 - **Design for many.** Before anything is shown or built, ask: will this still look good, and
   still work, with a lot in it? Try it full: about 50 items, 10 or more kinds, the longest
@@ -441,6 +444,7 @@ Copilot, Cursor, Gemini CLI or any other.
 | --- | --- |
 | The question tool (§ASK) | The agent's own ask-the-user tool; otherwise a short question with numbered options, recommended first |
 | Claude's built-in browser, Claude in Chrome (`rules/web.md` §TESTING) | The agent's own browser control; Playwright stays the last resort |
+| A Design canvas or an Artifact (§OWNER) | A static page outside anything deployed; the locked record is then one HTML file |
 | Context7, Trello and GitHub MCP tools | The same MCP servers configured in that agent, or `gh`; with none, say so |
 | `fleet` plugin, `${CLAUDE_PLUGIN_ROOT}` | `~/.agents/fleet/`, installed by `install-skills.mjs` |
 

@@ -309,8 +309,10 @@ untrue or incomplete:
 **And the records other rules keep:**
 
 - **A design the owner locked this session** (§OWNER) — the approved mockup is moved to
-  `docs/design/<name>.html` with its `decisions.md` entry. Drafts are gitignored, so a lock
-  that is not moved never reaches git: check for one before the git step.
+  `docs/design/<name>.html`, or a canvas's source, pictures and `README.md` to
+  `docs/design/<name>/`, with its `decisions.md` entry. Drafts are gitignored and a canvas
+  lives outside the repository, so a lock that is not moved never reaches git: check for one
+  before the git step.
 - **`demo-shortcuts.md`** (`rules/app.md` §SHORTCUTS) — a shortcut taken or paid back.
 - **The legal pages against `data-model.md`** (§SECURITY, *A legal page is a spec*) — when
   this session touched data storage, retention or what a form collects, compare what the

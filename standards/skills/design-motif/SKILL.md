@@ -133,7 +133,9 @@ works and what does not, and revise. **Keep going until the owner says it is loc
 mockup is a starting point. Offer an alternative variant when feedback says the direction is
 wrong rather than the details.
 
-On lock, move the approved mockup to `docs/design/motif.html` (committed, never deployed).
+On lock, move the approved mockup to `docs/design/motif.html`, or, for a Design canvas, its
+source to `docs/design/motif/` with a picture per locked artboard and a `README.md` (§OWNER).
+Committed, never deployed.
 
 ## Step 6 — Check the result against the rules
 

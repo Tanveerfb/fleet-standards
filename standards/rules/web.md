@@ -33,8 +33,10 @@ docs/STATUS.md      the living project record — §DOCS
 Confirm `"paths": { "@/*": ["./src/*"] }` in `tsconfig.json`.
 
 **Mockups (§OWNER)** are static HTML, desktop and a 390px phone from the same markup, in a
-gitignored `public/_mockups/` that the dev server serves; a locked one moves to
-`docs/design/`, outside `public/`. **The architecture map (§SCALE)** follows the main flows
+gitignored `public/_mockups/` that the dev server serves; or a Design canvas, where the owner
+reviews on a phone or a round compares several options in every state. There, one component
+rendered at both widths counts as the same markup. A locked one moves to `docs/design/`
+(§OWNER says how), outside `public/`. **The architecture map (§SCALE)** follows the main flows
 as form → Server Action → adapter → store, and its depends-on columns can come from
 dependency-cruiser or madge.
 
@@ -170,8 +172,8 @@ the defaults.
   project's **signature component**, the one the product is remembered by. Each in all its
   states, at desktop and phone width. It may take several rounds; the owner approves each
   component
-- **Recorded.** The locked designs go in `docs/design/components.html` (committed, never
-  deployed), the components in `components.md` (§COMPONENTS), their values in `@theme`
+- **Recorded.** The locked designs go in `docs/design/components.html`, or
+  `docs/design/components/` for canvas rounds (§OWNER), committed and never deployed; the components in `components.md` (§COMPONENTS), their values in `@theme`
 - **Every project's kit is its own.** Never copied from another project, and no second
   component library added without asking
 - Features compose the kit; restyling a kit component for one page is a repo-wide change
