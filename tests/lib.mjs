@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 
 export const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const S = join(repo, "standards");
-export const read = (p) => readFileSync(join(repo, p), "utf8");
+// LF, whatever the checkout holds: a fresh one on Windows has CRLF.
+export const read = (p) => readFileSync(join(repo, p), "utf8").replace(/\r\n/g, "\n");
 export const scratch = mkdtempSync(join(tmpdir(), "fleet-checks-"));
 export const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: "utf8", ...opts });
 // A hook that says nothing on purpose exits 0; one that crashed also says nothing, so a

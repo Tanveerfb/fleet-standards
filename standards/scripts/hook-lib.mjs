@@ -59,16 +59,22 @@ const SUBAGENT_LINE = /^[-*\s]*\**Subagent models\**:\**\s*(.+)$/im;
  * The project's subagent models (§AGENTS), from the line in conventions.md:
  *   Subagent models: small <name> · default <name> · top <name>
  * Returns { small, default, top }, lower-cased, or null when there is no line. A line that
- * does not name all three returns { malformed: true }.
+ * does not name all three, or names more than one model for a tier ("small haiku or sonnet"),
+ * returns { malformed, why }: a tier half read is worse than one not read.
  */
 export function subagentModels(text) {
   const line = SUBAGENT_LINE.exec(text ?? "")?.[1];
   if (!line) return null;
   const found = {};
-  for (const [, tier, name] of line.replace(/[`*]/g, "").matchAll(/\b(small|default|top)\s+([a-z0-9][a-z0-9.-]*)/gi)) {
-    found[tier.toLowerCase()] ??= name.toLowerCase().replace(/[.]+$/, "");
+  for (const part of line.replace(/[`*]/g, "").split("·")) {
+    const said = part.trim().replace(/[.]+$/, "");
+    const tier = /^(small|default|top)\b\s*(.*)$/i.exec(said);
+    if (!tier) continue;
+    if (!/^[a-z0-9][a-z0-9.-]*$/i.test(tier[2])) return { malformed: true, why: `"${said}" does not name one model` };
+    found[tier[1].toLowerCase()] = tier[2].toLowerCase();
   }
-  return found.small && found.default && found.top ? found : { malformed: true };
+  const missing = ["small", "default", "top"].filter((t) => !found[t]);
+  return missing.length ? { malformed: true, why: `it does not name ${missing.join(" or ")}` } : found;
 }
 
 /** The same, read from a project's conventions.md; null where there is none. */
@@ -82,6 +88,12 @@ export function projectSubagentModels(dir) {
 
 /** Does `model` (an alias or a full id) name this tier? `claude-fable-5-2` is `fable`. */
 export const isModel = (model, name) => Boolean(name) && typeof model === "string" && model.toLowerCase().includes(name);
+
+/** The day it is where the script runs, not in UTC: a morning in Melbourne is still today. */
+export function localDay(when = new Date()) {
+  const d = new Date(when);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
 
 /** The use log, .claude/usage.log in the main checkout. Kept only where git ignores it. */
 export function usageLog(dir) {

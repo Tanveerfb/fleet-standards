@@ -19,8 +19,12 @@
 //   --check         writes nothing; lists what would change and exits 1 if anything would,
 //                   a stale copy included.
 //   --remove-stale  also deletes the stale copies. sync-standards runs it on the owner's yes.
-//   --hooks-only    the hooks and their registration only, for a project that declined the
-//                   skill copies but keeps the hooks current. Nothing is listed as stale.
+//   --hooks-only    the hooks, their registration, and the scripts a checkpoint of the project's
+//                   own runs (the skill index, the checklists), for a project that declined the
+//                   skill copies. Nothing but a refused hook's script is listed as stale.
+//   --without <hook>  leaves one hook out (`--without after-compact`), for one the owner
+//                   refused. Remembered in copied.json, so no later sync brings it back;
+//                   `--with <hook>` takes it again. May be given more than once.
 //   --subagent-default  only the default subagent model in .claude/settings.json, from
 //                   conventions.md. With --check: reports.
 //   --credential-hook  only templates/pre-commit -> <project>/.githooks/pre-commit, with LF
@@ -37,6 +41,7 @@
 // hash was edited in this project since the last sync, and is listed as `! edited` rather
 // than `~ changed`, so a local edit is never mistaken for an update from the master.
 
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -49,10 +54,13 @@ const standards = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const hooksOnly = args.includes("--hooks-only");
-const removeStale = args.includes("--remove-stale") && !check && !hooksOnly;
-const projectArg = args.find((a) => !a.startsWith("--"));
+const removeStale = args.includes("--remove-stale") && !check;
+const VALUED = ["--without", "--with"];
+const hookFile = (name) => (/\.mjs$/.test(name) ? name : `${name}.mjs`);
+const listed = (option) => args.flatMap((a, i) => (a === option && args[i + 1] ? [hookFile(args[i + 1])] : []));
+const projectArg = args.find((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
 if (!projectArg) {
-  console.error("usage: copy-skills-to-project.mjs <projectDir> [--check | --remove-stale] [--hooks-only]");
+  console.error("usage: copy-skills-to-project.mjs <projectDir> [--check | --remove-stale] [--hooks-only] [--without <hook>] [--with <hook>]");
   process.exit(2);
 }
 const project = resolve(projectArg);
@@ -108,7 +116,7 @@ function setSubagentDefault(settings) {
   const models = projectSubagentModels(project);
   if (!models) return false;
   if (models.malformed) {
-    console.log("! conventions.md's `Subagent models:` line does not name small, default and top: the default model is not set from it.");
+    console.log(`! conventions.md's \`Subagent models:\` line cannot be read, ${models.why}: no default is set from it, and the subagent guard says nothing.`);
     return false;
   }
   if (settings.env !== undefined && (settings.env === null || typeof settings.env !== "object" || Array.isArray(settings.env))) {
@@ -147,6 +155,12 @@ if (args.includes("--subagent-default")) {
   process.exit(check ? 1 : 0);
 }
 const version = versionIn(readFileSync(join(standards, "project-rules.md"), "utf8")) ?? "unknown";
+// A pilot copies a release whose version line has not moved yet: say which it is, by the
+// changelog's top entry and the master's commit, or the copy claims to be the last release.
+const pending = /^## (\d+\.\d+\.\d+)[^\n]*/m.exec(master("CHANGELOG.md"));
+const unreleased = pending && /— unreleased\s*$/.test(pending[0]);
+const commit = unreleased ? spawnSync("git", ["-C", standards, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout?.trim() : "";
+const label = unreleased ? `v${pending[1]}, unreleased${commit ? `, ${commit}` : ""}` : `v${version}`;
 
 /** Every file under `dir`, as paths relative to it. */
 function files(dir) {
@@ -161,8 +175,10 @@ function files(dir) {
 const manifestPath = join(project, ".claude", "fleet", "copied.json");
 let previous = [];
 let previousHashes = {};
+let refused = new Set(); // hooks the owner refused, by script name
 try {
   const parsed = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (Array.isArray(parsed?.without)) refused = new Set(parsed.without.filter((f) => typeof f === "string"));
   if (Array.isArray(parsed?.files)) previous = parsed.files.filter((f) => typeof f === "string");
   if (parsed?.hashes && typeof parsed.hashes === "object" && !Array.isArray(parsed.hashes)) previousHashes = parsed.hashes;
 } catch {}
@@ -200,7 +216,7 @@ for (const item of hooksOnly ? [] : REFERENCE) {
 }
 if (!hooksOnly) planned.push([
   join(project, ".claude", "fleet", "README.md"),
-  `# Fleet standard — project copy\n\nCopied from the fleet standard v${version} by \`sync-standards\`, together with the\nskills in \`.claude/skills/\`, so they load in cloud sessions, which install no plugins.\nThe hooks in \`scripts/\`, registered in \`.claude/settings.json\`:\n\n- \`block-shell-writes.mjs\`: files change through the editor tools (§AGENTS)\n- \`after-compact.mjs\`: relay first after a compact or a resume\n- \`subagent-model.mjs\`: a top-model subagent says why (§AGENTS)\n- \`use-log.mjs\`: counts skill uses in \`.claude/usage.log\`, which git ignores\n\n**Do not edit these files.** The next sync overwrites them. A fix goes back to\n\`Tanveerfb/fleet-standards\` through \`propose-standard\`.\n\nThis folder is what the last sync copied, **not the master**: never compare the project's\nrules against \`.claude/fleet/project-rules.md\` to decide whether it is current.\n`,
+  `# Fleet standard — project copy\n\nCopied from the fleet standard ${label} by \`sync-standards\`, together with the\nskills in \`.claude/skills/\`, so they load in cloud sessions, which install no plugins.\nThe hooks in \`scripts/\`, registered in \`.claude/settings.json\`:\n\n- \`block-shell-writes.mjs\`: files change through the editor tools (§AGENTS)\n- \`after-compact.mjs\`: relay first after a compact or a resume\n- \`subagent-model.mjs\`: a top-model subagent says why (§AGENTS)\n- \`use-log.mjs\`: counts skill uses in \`.claude/usage.log\`, which git ignores\n\n**Do not edit these files.** The next sync overwrites them. A fix goes back to\n\`Tanveerfb/fleet-standards\` through \`propose-standard\`.\n\nThis folder is what the last sync copied, **not the master**: never compare the project's\nrules against \`.claude/fleet/project-rules.md\` to decide whether it is current.\n`,
 ]);
 
 // The hooks a project carries for itself, because cloud sessions install no plugins:
@@ -231,9 +247,22 @@ const PROJECT_SCRIPTS = [
   ...Object.keys(NEEDS).filter(wanted).flatMap((skill) => NEEDS[skill].scripts),
 ];
 const commandOf = (file, args = "") => `node "$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/${file}"${args}`;
-for (const file of new Set([...HOOKS.map((h) => h.file), "hook-lib.mjs", ...(hooksOnly ? [] : PROJECT_SCRIPTS)])) {
-  planned.push([join(project, ".claude", "fleet", "scripts", file), master("scripts", file)]);
+const hookFiles = new Set(HOOKS.map((h) => h.file));
+for (const [option, apply] of [["--without", (f) => refused.add(f)], ["--with", (f) => refused.delete(f)]]) {
+  for (const f of listed(option)) {
+    if (!hookFiles.has(f)) {
+      console.error(`${option} ${f}: not one of the fleet's hooks (${[...hookFiles].join(", ")})`);
+      process.exit(2);
+    }
+    apply(f);
+  }
 }
+for (const file of new Set([...hookFiles, "hook-lib.mjs", ...PROJECT_SCRIPTS])) {
+  if (!refused.has(file)) planned.push([join(project, ".claude", "fleet", "scripts", file), master("scripts", file)]);
+}
+// What this run does to .claude/settings.json, a line each: the registrations are what switch
+// the hooks on, so they are said, not left to a diff.
+const registrations = [];
 const settingsPath = join(project, ".claude", "settings.json");
 let settings = {};
 let settingsReadable = true;
@@ -256,28 +285,43 @@ if (settingsReadable) {
     const command = commandOf(file, args);
     const script = `.claude/fleet/scripts/${file}`;
     const list = Array.isArray(settings?.hooks?.[event]) ? settings.hooks[event] : null;
-    const registered = list?.find(
-      (entry) =>
-        Array.isArray(entry?.hooks) &&
-        entry.hooks.some((h) => typeof h?.command === "string" && h.command.includes(script)) &&
-        (!perMatcher || entry.matcher === matcher),
-    );
-    if (registered) {
-      // An older sync registered the guard for Bash alone, or the hook without its flag:
-      // bring the registration up to date in place, never add a second one.
-      if (registered.matcher !== matcher) {
+    const isOurs = (h) => typeof h?.command === "string" && h.command.includes(script);
+    const when = `${event}${matcher ? ` on ${matcher}` : ""}${only ? `, if ${only}` : ""}`;
+    let registered = list?.find((entry) => Array.isArray(entry?.hooks) && entry.hooks.some(isOurs) && (!perMatcher || entry.matcher === matcher));
+    const takeOut = () => {
+      registered.hooks = registered.hooks.filter((h) => !isOurs(h));
+      if (!registered.hooks.length) list.splice(list.indexOf(registered), 1);
+      registered = undefined;
+      added = true;
+    };
+    if (refused.has(file)) {
+      if (registered) {
+        takeOut();
+        registrations.push(`- ${file}: no longer registered (${when}); the owner refused it`);
+      }
+      continue;
+    }
+    // An older sync registered the guard for Bash alone. In a group of its own it is widened in
+    // place. In a group it shares with a hook of the project's own, widening would make that hook
+    // run on more tools too, so the fleet's moves to a group of its own.
+    if (registered && registered.matcher !== matcher) {
+      const from = registered.matcher ?? "every tool";
+      if (registered.hooks.every(isOurs)) {
         registered.matcher = matcher;
         added = true;
+        registrations.push(`~ ${file}: ${event} on ${from} becomes ${matcher}`);
+      } else {
+        takeOut();
+        registrations.push(`~ ${file}: moved out of the ${event} group on ${from} that it shared with a hook of this project's own, which stays as it was`);
       }
-      for (const h of registered.hooks) {
-        if (typeof h?.command !== "string" || !h.command.includes(script)) continue;
-        if (h.command !== command) {
+    }
+    if (registered) {
+      for (const h of registered.hooks.filter(isOurs)) {
+        if (h.command !== command || (only && h.if !== only)) {
           h.command = command;
+          if (only) h.if = only;
           added = true;
-        }
-        if (only && h.if !== only) {
-          h.if = only;
-          added = true;
+          registrations.push(`~ ${file}: its ${event} command is brought up to date`);
         }
       }
       continue;
@@ -291,6 +335,7 @@ if (settingsReadable) {
     }
     settings.hooks[event].push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", ...(only ? { if: only } : {}), command, timeout: 10 }] });
     added = true;
+    registrations.push(`+ ${file}: runs at ${when}`);
   }
   if (setSubagentDefault(settings)) added = true;
   if (added) planned.push([settingsPath, JSON.stringify(settings, null, 2) + "\n"]);
@@ -303,7 +348,7 @@ plannedRel.add(slash(relative(project, manifestPath)));
 const hash = (text) => createHash("sha256").update(text).digest("hex");
 const fleetDir = join(project, ".claude", "fleet");
 const onDisk = existsSync(fleetDir) ? files(fleetDir).map((f) => slash(join(".claude", "fleet", f))) : [];
-const stale = hooksOnly ? [] : [...new Set([...onDisk, ...previous])]
+const stale = (hooksOnly ? [...refused].map((f) => `.claude/fleet/scripts/${f}`) : [...new Set([...onDisk, ...previous])])
   // Only inside .claude/: the manifest is a file in the repository, so never trust a path in it.
   .filter((rel) => rel.startsWith(".claude/") && !rel.split("/").includes("..") && !plannedRel.has(rel) && existsSync(join(project, rel)))
   .sort();
@@ -317,7 +362,7 @@ for (const [target, content] of planned) {
   const rel = slash(relative(project, target));
   if (rel !== settingsRel) hashes[rel] = hash(content);
 }
-planned.push([manifestPath, JSON.stringify({ version, files: [...new Set(recorded)].sort(), hashes }, null, 2) + "\n"]);
+planned.push([manifestPath, JSON.stringify({ version, ...(refused.size ? { without: [...refused].sort() } : {}), files: [...new Set(recorded)].sort(), hashes }, null, 2) + "\n"]);
 const manifestRel = slash(relative(project, manifestPath));
 
 for (const name of ownSkills) {
@@ -332,6 +377,7 @@ for (const [target, content] of planned) {
   const known = previousHashes[slash(rel)];
   const edited = before !== null && typeof known === "string" && hash(before) !== known && slash(rel) !== manifestRel;
   console.log(`${before === null ? "+ new    " : edited ? "! edited " : "~ changed"} ${rel}${edited ? " (edited in this project since the last sync)" : ""}`);
+  if (target === settingsPath) for (const line of registrations) console.log(`            ${line}`);
   if (!check) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, content);
@@ -349,7 +395,8 @@ for (const rel of stale) {
   }
 }
 if (stale.length && !removeStale) {
-  console.log(`${stale.length} stale cop${stale.length === 1 ? "y" : "ies"}: the standard no longer has ${stale.length === 1 ? "it" : "them"}. Ask the owner, then run again with --remove-stale.`);
+  console.log(`${stale.length} stale cop${stale.length === 1 ? "y" : "ies"}: the standard no longer has ${stale.length === 1 ? "it" : "them"}, or this project does not take ${stale.length === 1 ? "it" : "them"}. Ask the owner, then run again with --remove-stale.`);
 }
-console.log(changed ? `${changed} file(s) ${check ? "would change" : "written"} (fleet v${version}).` : `All copies current (fleet v${version}).`);
+if (refused.size) console.log(`Left out, refused by the owner: ${[...refused].sort().join(", ")} (--with <hook> takes one again).`);
+console.log(changed ? `${changed} file(s) ${check ? "would change" : "written"} (fleet ${label}).` : `All copies current (fleet ${label}).`);
 process.exit(check && (changed || stale.length) ? 1 : 0);

@@ -82,8 +82,10 @@ so a plain diff shows a whole file changed. Diff with
 `git diff --no-index --ignore-cr-at-eol` (or `diff --strip-trailing-cr`); the scripts already
 compare this way.
 
-**On Windows, run the scripts from PowerShell** if Git Bash prints a Node version manager's
-environment error or turns `/e/...` into a wrong path: `node "<full Windows path>" …`.
+**On Windows, give every path as `E:/…`**, to `git` and to the scripts alike. Git Bash's own
+`/e/…` form is turned into a Windows path for most programs but not for all, and not for a path
+with an apostrophe in it: `git diff --no-index` and `git -C` then say *Could not access*. Run the
+scripts from PowerShell if Git Bash prints a Node version manager's environment error.
 
 Then branch:
 
@@ -396,7 +398,11 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    there), then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/skill-index.mjs" "<project root>"
    --write`. *If the index is there and `.gitignore` lacks the line,* offer the line. Put the
    flags the script prints in the report as they are, and say that `skill-audit` is how to act
-   on them: **a sync never audits a skill, fixes one or removes one.** A project with only
+   on them: **a sync never audits a skill, fixes one or removes one.** *If its skills name
+   files in a sister repository,* write those roots on the index's *Also look in* line
+   (`../other-repo`), so the flag is kept for files that are really gone. *If the project keeps
+   its own `checkpoint`,* nothing there runs the script yet: offer one line in it that does,
+   `node .claude/fleet/scripts/skill-index.mjs . --write`. A project with only
    fleet copies is offered nothing, but still gets the `.gitignore` line on a yes where it
    has check (p)'s line, so its top-model calls are recorded.
 
@@ -429,20 +435,35 @@ open the repository, and the copies would be dead weight — **or if `decisions.
 the owner declining the copies**: ask as Step 4 (a) says, and never copy them unasked.
 **Declining the skill copies is not declining the hooks.** A project that declined them,
 and is not local only, is still offered the hooks on their own: the same commands with
-`--hooks-only` added, which copies and registers the hooks and nothing else (a hand copy of
-the shell-write guard from an older sync is brought up to date the same way). A no is
-recorded in `decisions.md` like any refusal.
+`--hooks-only` added. That copies and registers the hooks (a hand copy of the shell-write guard
+from an older sync is brought up to date the same way), with the scripts a checkpoint of the
+project's own runs, for the skill index and the checklists. A no is recorded in `decisions.md`
+like any refusal.
+
+**One hook refused is not all of them refused.** For each hook `decisions.md` or
+`conventions.md` records a no to (a project with a relay reminder of its own, say), add
+`--without <hook>` (`--without after-compact`). `copied.json` remembers it, so no later sync
+brings it back, and the plugin's own copy of that reminder stays silent there. `--with <hook>`
+takes it again, on the owner's word.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/copy-skills-to-project.mjs" "<project root>" --check
 ```
 
-**The hook scripts are shown before they are copied.** They run unattended, on every shell
-command and after every compact, from a master copied off `main`. For each
-`.claude/fleet/scripts/` line `--check` lists as new or changed, show the owner the diff
-(`git diff --no-index --ignore-cr-at-eol <the project's copy> <the master's>`, or the master file whole when
-it is new) and say what the change does, before the run that writes it. A change nobody can
-explain is not copied; raise it as §SECURITY says.
+**The hook scripts are read, tried and explained before they are copied.** They run unattended,
+on every shell command and after every compact, from a master copied off `main`. For each
+`.claude/fleet/scripts/` line `--check` lists as new or changed:
+
+1. **read it whole**: the diff (`git diff --no-index --ignore-cr-at-eol <the project's copy>
+   <the master's>`), or the file when it is new;
+2. **try it on a copy** of the project in a scratch folder, with `--check` and then the real run;
+3. **tell the owner in a line each** what it does or what changes, when it runs, and what it can
+   refuse or write, **and offer the code**. Hundreds of lines in a question box are not a
+   review; a plain line and the offer are. Show the diff itself whenever they ask.
+
+**Say what happens to `.claude/settings.json` too**, from the lines `--check` prints under it: the
+registrations are what switch a hook on. A change you cannot explain is not copied; raise it as
+§SECURITY says.
 
 `--check` writes nothing and lists what would change: `~ changed` is the master's update,
 **`! edited` is a copy edited in this project since the last sync** (its hash in
@@ -455,7 +476,12 @@ skills are never on that list (`.claude/fleet/copied.json` records what the sync
 **An `= own` line** is a skill folder of the project's own under a fleet skill's name (its own
 `relay` or `checkpoint`): the script never overwrites it and copies the rest. Name it to the
 owner; keeping it is a granted divergence for `conventions.md`, and taking the fleet skill
-means the owner renames or retires theirs first.
+means the owner renames or retires theirs first. **A kept skill does not get what the fleet's
+gained**, so say it in the upgrade report, a line each: what the changelog entries this project
+is behind added to that skill (in 4.2.0, `checkpoint` moves the open run's rows and keeps the
+skill index; `relay` reads those rows and carries a three-strikes count on). For each, the owner
+may take it into theirs or leave it; add only what they pick, and only there.
+
 Otherwise run the same command without `--check`. It writes the skills to `.claude/skills/`:
 all but `new-project`, `machine-inventory` and `session-family`, with `layout-pass` only where
 the *Rules* line declares `web` and `client-review` only where it declares `client` (so write
@@ -473,8 +499,10 @@ On the owner's machine each skill then appears twice, as `/checkpoint` and
 and both copies answer the same. A project that keeps a stricter hook of its own (one refusing
 every `<<`) keeps it beside this one. The plugin's relay-after-compact hook and its use log
 stay silent where the project registers its own, so the instruction arrives once and a use is
-counted once. A local-only project, skipped here, gets the hooks from the plugin. **A project with its own relay-after-compact hook** from before v3.9 can
-drop it now: offer that, never remove it unasked.
+counted once. A hook of the project's own is never changed: where it shares a group with one of
+the fleet's, the fleet's moves out. A local-only project, skipped here, gets the hooks from the
+plugin. **A project with its own relay-after-compact hook** can drop it for the fleet's: offer
+that once, never remove it unasked, and on a no use `--without after-compact`.
 
 **Other agents.** Check the project root has `AGENTS.md` (read by Codex, Copilot and Cursor)
 and `GEMINI.md` (Gemini CLI), each holding the pointer from

@@ -42,6 +42,14 @@ try {
       } catch {
         // No settings file: the plugin's copy speaks.
       }
+      try {
+        // Refused by the owner (copy-skills-to-project.mjs --without after-compact), usually for
+        // a reminder of the project's own: then the plugin's stays silent too, or both speak.
+        const { without } = JSON.parse(readFileSync(join(projectDir, ".claude", "fleet", "copied.json"), "utf8"));
+        if (Array.isArray(without) && without.includes("after-compact.mjs")) projectRegistersIt = true;
+      } catch {
+        // No manifest: nothing was refused.
+      }
     }
 
     if (onTheStandard && !projectRegistersIt) {

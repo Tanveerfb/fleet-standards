@@ -12,7 +12,8 @@
 //   --json          the same facts for a script to read
 //
 // Every cell is written from the skill files, git and the log, but two: "What it is for" keeps
-// what the file already says once it is there, and "Last audit" is skill-audit's. Counting is
+// what the file already says once it is there, and "Last audit" is skill-audit's. The line "Also
+// look in" is kept as typed. Days are the machine's own, times in the log UTC. Counting is
 // one-way: "Counted to" is the time of the last line folded in, so nothing is counted twice.
 
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { readLog, usageLog, usageLogWanted } from "./hook-lib.mjs";
+import { localDay, readLog, usageLog, usageLogWanted } from "./hook-lib.mjs";
 import { frontmatter, shapeProblems, triggers } from "./skill-shape.mjs";
 
 const QUIET_DAYS = 60; // no use for this long: "gone quiet"
@@ -46,7 +47,7 @@ const read = (p) => {
   }
 };
 const now = process.env.FLEET_NOW ? new Date(process.env.FLEET_NOW) : new Date(); // the tests set it
-const today = now.toISOString().slice(0, 10);
+const today = localDay(now);
 const daysSince = (date) => (now.getTime() - Date.parse(date)) / DAY;
 
 // --- which skills are the project's own --------------------------------------------------------
@@ -83,12 +84,16 @@ let fleetUses = {};
 for (const row of (before ?? "").split("\n").filter((l) => /^\| `/.test(l))) {
   const [name, what, , added, lastUsed, uses, , audit] = cells(row);
   const count = /^(\d+)(?: \(\+(\d+) read\))?$/.exec(uses ?? "");
-  known[name.replace(/`/g, "")] = { what, added, lastUsed, uses: Number(count?.[1] ?? 0), reads: Number(count?.[2] ?? 0), audit };
+  known[name.replace(/`/g, "")] = { what, added, lastUsed: /^\d{4}-/.test(lastUsed ?? "") ? lastUsed : "", uses: Number(count?.[1] ?? 0), reads: Number(count?.[2] ?? 0), audit };
 }
 for (const [, name, n] of (/^\*\*Fleet skills[^\n]*$/m.exec(before ?? "")?.[0] ?? "").matchAll(/`([^`]+)` (\d+)/g)) fleetUses[name] = Number(n);
-const countedTo = /^\*\*Counted to:\*\* (\S+)/m.exec(before ?? "")?.[1] ?? "";
+const countedTo = /^\*\*Counted to:\*\* (\d{4}-\S+)/m.exec(before ?? "")?.[1] ?? "";
 const countingSince = /^\*\*Counting since:\*\* (\d{4}-\d{2}-\d{2})/m.exec(before ?? "")?.[1] ?? (usageLogWanted(project) ? today : "");
 const retired = /^## Retired\n([\s\S]*)$/m.exec(before ?? "")?.[1]?.trim() ?? "";
+// Other repositories this project's skills name files in (a family, a game and its art): typed in
+// the index, as paths from this project's root. One that is not on this machine is passed over.
+const alsoIn = /^\*\*Also look in:\*\* (.+)$/m.exec(before ?? "")?.[1]?.trim() ?? "none";
+const otherRoots = alsoIn.replace(/`/g, "").split(",").map((p) => p.trim()).filter((p) => p && p !== "none").map((p) => resolve(project, p));
 
 // --- fold the log ------------------------------------------------------------------------------
 const logPath = usageLog(project);
@@ -143,7 +148,7 @@ const rows = own.map((name) => {
     words,
     added: dates.at(-1) ?? old?.added ?? "not committed",
     improved: dates[0] ?? "not committed",
-    lastUsed: add.last ? add.last.slice(0, 10) : (old?.lastUsed ?? ""),
+    lastUsed: add.last ? localDay(add.last) : (old?.lastUsed ?? ""),
     uses: (old?.uses ?? 0) + add.uses,
     reads: (old?.reads ?? 0) + add.reads,
     audit: old?.audit ?? "",
@@ -171,11 +176,11 @@ for (const r of rows) {
   for (const [, path] of r.source.matchAll(/`((?:\.{0,2}\/)?[\w.@-]+(?:\/[\w.@-]+)+\.[a-z0-9]{1,5})`/gi)) {
     const clean = path.replace(/^\.\//, "");
     if (/YYYY|<|>|\*|\.\.\./.test(clean) || clean.startsWith("../")) continue;
-    if (existsSync(join(project, clean)) || existsSync(join(skillsDir, r.name, clean))) continue;
+    if ([project, join(skillsDir, r.name), ...otherRoots].some((root) => existsSync(join(root, clean)))) continue;
     const top = clean.split("/")[0];
     if (existsSync(join(project, top)) || existsSync(join(skillsDir, r.name, top))) gone.add(clean);
   }
-  if (gone.size) flags.push([r.name, "points at nothing", "not in this repository: " + [...gone].slice(0, 4).join(", ") + (gone.size > 4 ? ` and ${gone.size - 4} more` : "")]);
+  if (gone.size) flags.push([r.name, "points at nothing", `not in this repository${otherRoots.length ? " or the ones it also looks in" : ""}: ` + [...gone].slice(0, 4).join(", ") + (gone.size > 4 ? ` and ${gone.size - 4} more` : "")]);
   for (const other of rows) {
     if (other.name <= r.name) continue;
     const shared = say[r.name].filter((w) => say[other.name].includes(w));
@@ -216,12 +221,14 @@ if (flag("--write") && own.length) {
   const text = `# Skill index
 
 *This project's own skills (\`project-rules.md\` §DOCS). Written by \`checkpoint\` through
-\`skill-index.mjs\`; type only in "What it is for". "Last audit" is \`skill-audit\`'s. A use is a
+\`skill-index.mjs\`; type only in "What it is for" and "Also look in", the other repositories
+these skills name files in (\`../other-repo\`). "Last audit" is \`skill-audit\`'s. A use is a
 run: a \`SKILL.md\` read as a file is counted apart. Not seen: an agent with no hooks, and a cloud
 session that ended without a checkpoint.*
 
 **Counting since:** ${countingSince || "not counting: .gitignore does not list .claude/usage.log"}
 **Counted to:** ${newest > countedTo ? newest : countedTo || "nothing yet"}
+**Also look in:** ${alsoIn}
 
 | Skill | What it is for | Trigger words | Added | Last used | Uses | Last changed | Last audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |

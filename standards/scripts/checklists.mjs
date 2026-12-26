@@ -227,8 +227,11 @@ if (mode === "--next") {
   const tally = {};
   for (const id of own) tally[id.replace(/-\d+$/, "")] = (tally[id.replace(/-\d+$/, "")] ?? 0) + 1;
   const prefix = Object.entries(tally).sort((a, b) => Number(run.name.startsWith(b[0])) - Number(run.name.startsWith(a[0])) || b[1] - a[1])[0]?.[0] ?? run.name;
-  const highest = Math.max(0, ...own.filter((id) => id.replace(/-\d+$/, "") === prefix).map((id) => Number(/(\d+)$/.exec(id)[1])));
-  console.log(`${prefix}-${highest + 1}`);
+  const numbers = own.filter((id) => id.replace(/-\d+$/, "") === prefix).map((id) => /(\d+)$/.exec(id)[1]);
+  const highest = Math.max(0, ...numbers.map(Number));
+  // Ids written with a leading zero (1.1-07) go on that way: 1.1-08, not 1.1-8.
+  const width = numbers.some((n) => n.startsWith("0")) ? Math.max(...numbers.map((n) => n.length)) : 1;
+  console.log(`${prefix}-${String(highest + 1).padStart(width, "0")}`);
   process.exit(0);
 }
 if (mode === "--close") {
