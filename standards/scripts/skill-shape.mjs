@@ -36,8 +36,12 @@ export function frontmatter(source) {
   };
 }
 
-/** The phrases a person would say: what the description quotes. */
-export const triggers = (description) => [...(description ?? "").matchAll(/["“]([^"”“]{2,80})["”]/g)].map((m) => m[1].trim().replace(/[.,;]$/, ""));
+/**
+ * The phrases a person would say: what the description quotes, but not a word it quotes to
+ * explain (`"MAX" means …`, `"git" = commit`) or to rule out (`"git CPR" alone does not …`).
+ */
+export const triggers = (description) =>
+  [...(description ?? "").matchAll(/["“]([^"”“]{2,80})["”](?!\s*=|\s+(?:means|alone|also|does|doesn't|brings|stands|refers)\b)/g)].map((m) => m[1].trim().replace(/[.,;]$/, ""));
 
 /**
  * Shape faults of one skill, as [flag, detail]; empty when it loads and can be set off.

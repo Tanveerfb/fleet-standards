@@ -97,4 +97,39 @@ section("Small faults (P6, P7, P9, P12)");
   check("a morning in Melbourne is that day, not the day before", day === "2026-12-27", day);
 }
 
+section("What a game that reads its rules without importing them found (G2, G5 to G9)");
+{
+  const dir = project("game", {
+    "project-rules.md": VERSION,
+    ".gitignore": ".claude/usage.log\nbuild/\n",
+    "CLAUDE.md": "Skills: ship. The list is docs/skills.md\n",
+    "build/keep.txt": "x",
+    ".claude/skills/relay/SKILL.md": '---\nname: relay\ndescription: Our own, e.g. "relay". "MAX" means every claim.\n---\nRead `.claude/usage.log`, `docs/skills.md`, `build/out.json` and `.claude/gone.json`.\n',
+    ".claude/skills/ship/SKILL.md": '---\nname: ship\ndescription: Ships, e.g. "ship it"; "MAX" alone does not ship. "git" = a commit.\n---\n',
+    ".claude/skills/other/SKILL.md": '---\nname: other\ndescription: Other, e.g. "the other".\n---\n',
+  });
+  run("git", ["init", "-q", dir]);
+  const copy = (...a) => run("node", [at("copy-skills-to-project.mjs"), dir, "--hooks-only", ...a]);
+  check("--hooks-only names the project's own skills too", copy("--check").stdout.includes("= own     .claude/skills/relay"));
+  copy();
+  const manifest = join(dir, ".claude/fleet/copied.json");
+  const text = readFileSync(manifest, "utf8");
+  if (text.includes('"pilot"')) {
+    writeFileSync(manifest, text.replace(/"pilot": "[^"]*"/, '"pilot": "v9.9.9, unreleased, 0000000"'));
+    check("a master that moved with no file of this project's changed: still current", copy("--check").status === 0, copy("--check").stdout);
+  }
+
+  const index = (...a) => run("node", [at("skill-index.mjs"), dir, ...a]).stdout;
+  const said = index();
+  check("the index's own files and what git ignores are not missing files; a real one is", said.includes("points at nothing (not in this repository: .claude/gone.json)"), said);
+  check("a quoted word that is explained or ruled out sets nothing off", !said.includes("overlaps"), said);
+  check("CLAUDE.md points at the index: no skill is unlisted", !said.includes("unlisted"), said);
+  index("--write");
+  const file = join(dir, "docs", "skills.md");
+  writeFileSync(file, readFileSync(file, "utf8").replace("**Accepted:** none", "**Accepted:** `relay`: shadows a fleet skill"));
+  const after = index("--write");
+  check("a flag on the Accepted line is not told again, and is counted apart", !after.includes("shadows") && after.includes("1 flag(s) accepted") && after.includes("! relay: points at nothing"), after);
+  check("and the line is kept as it was typed", readFileSync(file, "utf8").includes("**Accepted:** `relay`: shadows a fleet skill"));
+}
+
 finish();

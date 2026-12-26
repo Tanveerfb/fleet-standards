@@ -100,13 +100,20 @@ and a way to see which of a project's own skills are used. Additions, and one lo
 - A project that keeps its own `checkpoint` or `relay` is told what the fleet's gained, and gets
   the scripts they run.
 
-Real syncs of three repositories by two projects' own sessions found twenty-six faults before the
-release (`docs/audits/2026-12-26-pilot-4.2.md`), all fixed.
+- **A project that reads its rules without importing them** is offered a line in `CLAUDE.md` for
+  each new core rule: a copied file nobody loads changes nothing.
+
+Real syncs of four repositories by three projects' own sessions found thirty-six faults before the
+release (`docs/audits/2026-12-26-pilot-4.2.md`), all fixed. The client rules have not run on a
+client's project yet.
+
+**A project that refuses the relay-after-compact hook** still hears it from an older plugin: update
+the plugin first (`claude plugin marketplace update tanveerfb`, then `/reload-plugins`).
 
 ### Hooks and scripts
 
-- **A subagent guard** (`subagent-model.mjs`) refuses a top-model call, a fork, or the Plan helper
-  with no model, unless the call says why. It says nothing in a project with no `Subagent models:`
+- **A subagent guard** (`subagent-model.mjs`) refuses a top-model call, a model the project does not
+  name, a fork, or the Plan helper with no model, unless the call says why. It says nothing in a project with no `Subagent models:`
   line.
 - **A use log** (`use-log.mjs`) counts uses of skills, and what each subagent really ran on, in
   `.claude/usage.log`. It writes nothing until the project's `.gitignore` lists that file, and

@@ -196,13 +196,15 @@ function isOwnSkill(name) {
 }
 
 const planned = []; // [target, content]
-for (const name of hooksOnly ? [] : readdirSync(join(standards, "skills"))) {
+for (const name of readdirSync(join(standards, "skills"))) {
   // Folders only: a stray file in skills/ is not a skill.
   if (SKIP_SKILLS.has(name) || !wanted(name) || !statSync(join(standards, "skills", name)).isDirectory()) continue;
+  // Named with --hooks-only too: the sync tells its owner what the fleet's skill has gained.
   if (isOwnSkill(name)) {
     ownSkills.push(name);
     continue;
   }
+  if (hooksOnly) continue;
   const from = join(standards, "skills", name);
   for (const f of files(from)) {
     const text = master("skills", name, f);
@@ -373,6 +375,9 @@ for (const [target, content] of planned) {
   const rel = relative(project, target);
   const before = existsSync(target) ? lf(readFileSync(target, "utf8")) : null;
   if (before === content) continue;
+  // The pilot's label carries the master's commit: a commit to some other file is no change here.
+  const unlabelled = (text) => text.replace(/^\s*"pilot": .*\n/m, "").replace(/^(Copied from the fleet standard ).*?( by )/m, "$1$2");
+  if (unreleased && before !== null && /(copied\.json|README\.md)$/.test(rel) && unlabelled(before) === unlabelled(content)) continue;
   changed++;
   const known = previousHashes[slash(rel)];
   const edited = before !== null && typeof known === "string" && hash(before) !== known && slash(rel) !== manifestRel;

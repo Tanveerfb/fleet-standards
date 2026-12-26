@@ -35,6 +35,7 @@ section("Subagent guard (standards/scripts/subagent-model.mjs)");
     "the Plan helper with no model": { ...base, subagent_type: "Plan" },
     "an empty reason": { ...base, model: "fable", description: "TOP-OK: " },
     "the reason not at the start": { ...base, model: "fable", description: "audit TOP-OK: hard" },
+    "a model the line does not name, which may be a dearer one": { ...base, model: "sonnet" },
   };
   for (const [label, input] of Object.entries(refused)) {
     const r = call(input);
@@ -44,7 +45,7 @@ section("Subagent guard (standards/scripts/subagent-model.mjs)");
     "no model: the project's default takes it": base,
     "the default, named": { ...base, model: "opus", subagent_type: "general-purpose" },
     "the small model": { ...base, model: "haiku" },
-    "a model that is none of the three": { ...base, model: "sonnet" },
+    "a model that is none of the three, with a reason": { ...base, model: "sonnet", description: "TOP-OK: comparing the two" },
     "a helper whose definition names its model": { ...base, subagent_type: "claude-code-guide" },
     "the top model with a reason": { ...base, model: "fable", description: "TOP-OK: the audit needs it" },
     "a fork with a reason": { ...base, subagent_type: "fork", description: "TOP-OK: needs this whole conversation" },
@@ -112,6 +113,8 @@ section("Use log (standards/scripts/use-log.mjs)");
   const agent = (resolvedModel, description) => ({ hook_event_name: "PostToolUse", tool_name: "Agent", tool_input: { description, prompt: "secret prompt" }, tool_response: { status: "async_launched", resolvedModel } });
   send(agent("claude-fable-5-2", "TOP-OK: the\taudit"));
   check("a helper on the top model: marked, with its reason on one line", last()?.kind === "subagent" && last().how === "top" && last().note === "TOP-OK: the audit");
+  send(agent("claude-sonnet-5-6", "TOP-OK: comparing the two"));
+  check("a model the project does not name, let through for its reason: told too", last()?.how === "top" && last().note.includes("comparing"));
   send(agent("claude-opus-5-6", "a private subject"));
   check("a helper on another model: no description kept", last()?.how === "ok" && last().note === "");
   check("no prompt text ever reaches the log", !readFileSync(join(on, ".claude", "usage.log"), "utf8").includes("secret"));

@@ -231,8 +231,8 @@ issues is the churn, status is the current position.
   runs on the session's own model, so it counts as one. A large batch is cut by the session
   first, so a subagent sees only what survived. The default is also set in
   `.claude/settings.json`, which catches a call that names nothing, and a hook
-  (`scripts/subagent-model.mjs`) refuses a top-model call or a fork with no reason; what they
-  miss is still forbidden
+  (`scripts/subagent-model.mjs`) refuses a top-model call, a model the line does not name, or a
+  fork with no reason; what they miss is still forbidden
 
 ---
 

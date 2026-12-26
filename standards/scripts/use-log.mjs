@@ -35,9 +35,12 @@ try {
       const ran = input.tool_response?.resolvedModel;
       const models = projectSubagentModels(dir);
       if (ran) {
-        const top = models && !models.malformed && models.top !== models.default && isModel(ran, models.top);
-        // The description is kept for a top-model call alone: it holds the reason.
-        entry = ["subagent", ran, top ? "top" : "ok", top ? (input.tool_input?.description ?? "") : ""];
+        const said = input.tool_input?.description ?? "";
+        // The top model, or a call the guard let through for its stated reason (a fork, or a
+        // model the project does not name): the owner is told of both.
+        const top = models && !models.malformed && ((models.top !== models.default && isModel(ran, models.top)) || /^\s*TOP-OK:/i.test(said));
+        // The description is kept for such a call alone: it holds the reason.
+        entry = ["subagent", ran, top ? "top" : "ok", top ? said : ""];
       }
     }
     if (entry) appendFileSync(usageLog(dir), logLine([new Date().toISOString(), ...entry]));

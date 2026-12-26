@@ -97,8 +97,8 @@ Each skill touched passes the shape test: `skill-index.mjs … --shape <name>`.
 
 ## Step 6 — Close
 
-Write the verdict and date in the index's *Last audit* column, then run the script with
-`--write`. The report's first line says which picks were applied. Tell the owner in a few lines:
+Write the verdict and date in the index's *Last audit* column, and any flag the owner settled on
+its *Accepted* line (`relay: shadows a fleet skill`), then run the script with `--write`. The report's first line says which picks were applied. Tell the owner in a few lines:
 how many skills, how many kept, what changed, what is waiting. Git follows §GIT.
 
 ## Traps

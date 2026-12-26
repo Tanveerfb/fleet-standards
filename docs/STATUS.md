@@ -12,14 +12,12 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 `claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`, its name from an earlier release).
 Where each piece stands is the run file, `docs/checklists/release/4.2.0.md`. v4.1.0 is the
 released version, on `main` as `d849deb`.
-**Next:** row 4.2-32, `godot-toll`'s sync, then all twenty-five evals, which the owner approved on
-2026-12-26 for after the syncs. Two pilots have run; their twenty-six faults are fixed
+**Next:** row 4.2-8, all twenty-five evals, which the owner approved on 2026-12-26; then the
+release rows. Three pilots have run; their thirty-six faults are fixed
 (`docs/audits/2026-12-26-pilot-4.2.md`).
-**Blocked on:** the owner starting `godot-toll`'s sync in its own session (a message from here is
-held where the permission modes differ); the banner's font download; `git CPR`.
+**Blocked on:** the banner's font download; `git CPR`.
 **Don't trust:** the fixes made after the pilots have tests or fixtures, not a second run on those
-projects. The default subagent model was proved in the terminal, not in a desktop session. The
-eight new eval cases have never run. `client-review`, `checklist` and `skill-audit` have not run
+projects. The eight new eval cases have never run. `client-review`, `checklist` and `skill-audit` have not run
 on a project.
 **Live:** the owner follows over Remote Control as well as on the PC, answers choices in a
 line, and keeps one session going: checkpoint, compact, continue. They asked that a better

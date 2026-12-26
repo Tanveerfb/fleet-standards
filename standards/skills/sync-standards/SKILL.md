@@ -32,7 +32,11 @@ the session's work.
 may name a checkout of `fleet-standards` on its branch ("sync against
 `E:\…\fleet-standards`"). Then read every `${CLAUDE_PLUGIN_ROOT}/` and `.claude/fleet/` path
 in this skill from that checkout's `standards/` folder, run its scripts from there, say in
-the report which folder and branch it was, and skip the rest of this step.
+the report which folder and branch it was, and skip the rest of this step. **Note its commit now**
+(`git -C <master> rev-parse --short HEAD`): a pilot's master is still being worked on, and the
+owner says yes to what the report was made from. Compare it again before Step 4. If it moved,
+read `git -C <master> diff --stat <noted> HEAD -- standards`, and say what of it reaches this
+project before copying anything.
 
 **First: are you running the project's own copy of this skill?** If the paths above read
 `.claude/fleet/` rather than an absolute plugin path, you are (a cloud session, or a machine
@@ -201,6 +205,11 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      `decisions.md`, and say in the report that the project reads its rules by reference. A
      later sync that finds that answer recorded asks nothing. The same holds for the skill
      copies in Step 5.
+   - **On such a project, at every sync, a new rule reaches no session by being copied**: no file
+     here loads by itself. From the changelog entries it is behind, list the core rules that bind
+     daily work (in 4.2.0: a subagent names its model; three strikes; design for many;
+     §CHECKLISTS), and offer one line in `CLAUDE.md` for each, naming the section. The owner
+     picks. Say its size after, since the root file is what every session pays for.
    - **Which files the project loads.** Work out its kind from the repository (a Next.js
      app, a Node tool, a tool in another language — `python` for Python, and its shape,
      package or folder of scripts, from `conventions.md` or asked in the same question and
@@ -365,7 +374,8 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      middleware or host configuration setting them; an `images.remotePatterns` entry that is
      a wildcard over a shared service.
    - *Legal pages (§SECURITY).* A privacy policy, terms or cookie notice whose promises
-     (what is kept, for how long, how it is deleted) `data-model.md` does not record. Only
+     (what is kept, for how long, how it is deleted) `data-model.md`, or the document the
+     project's map names in its place, does not record. Only
      the comparison: whether the code keeps a promise is the project's own audit.
    - *A layout pass (`rules/web.md` §TESTING).* A web project with no
      `docs/audits/*-layout-pass.md`: its next client review, or the next release that changes a
@@ -404,7 +414,9 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    flags the script prints in the report as they are, and say that `skill-audit` is how to act
    on them: **a sync never audits a skill, fixes one or removes one.** *If its skills name
    files in a sister repository,* write those roots on the index's *Also look in* line
-   (`../other-repo`), so the flag is kept for files that are really gone. *If the project keeps
+   (`../other-repo`), so the flag is kept for files that are really gone. *If the owner settles
+   a flag* (a `checkpoint` of the project's own, by decision), write it on the *Accepted* line,
+   `checkpoint: shadows a fleet skill`, so the count means something. *If the project keeps
    its own `checkpoint`,* nothing there runs the script yet: offer one line in it that does,
    `node .claude/fleet/scripts/skill-index.mjs . --write`. A project with only
    fleet copies is offered nothing, but still gets the `.gitignore` line on a yes where it

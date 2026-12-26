@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { localDay, readLog, usageLog, usageLogWanted } from "./hook-lib.mjs";
 import { frontmatter, shapeProblems, triggers } from "./skill-shape.mjs";
 
@@ -93,6 +93,10 @@ const retired = /^## Retired\n([\s\S]*)$/m.exec(before ?? "")?.[1]?.trim() ?? ""
 // Other repositories this project's skills name files in (a family, a game and its art): typed in
 // the index, as paths from this project's root. One that is not on this machine is passed over.
 const alsoIn = /^\*\*Also look in:\*\* (.+)$/m.exec(before ?? "")?.[1]?.trim() ?? "none";
+// Flags the owner has settled, typed as `skill: flag`, with a comma between: a project that keeps
+// its own checkpoint by decision is not told so at every checkpoint.
+const acceptedLine = /^\*\*Accepted:\*\* (.+)$/m.exec(before ?? "")?.[1]?.trim() ?? "none";
+const settled = acceptedLine.replace(/`/g, "").split(",").map((p) => p.split(":").map((x) => x.trim().toLowerCase())).filter((p) => p.length === 2 && p[1]);
 const otherRoots = alsoIn.replace(/`/g, "").split(",").map((p) => p.trim()).filter((p) => p && p !== "none").map((p) => resolve(project, p));
 
 // --- fold the log ------------------------------------------------------------------------------
@@ -164,9 +168,14 @@ const rows = own.map((name) => {
 });
 
 // --- the flags: worked out, never judged -------------------------------------------------------
-const flags = []; // [skill, flag, detail]
+let flags = []; // [skill, flag, detail]
 const counted = countingSince ? daysSince(countingSince) : 0;
-const listsSkills = own.some((n) => claude.includes(n));
+const indexName = relative(project, indexPath).replace(/\\/g, "/");
+// The index is the list, once CLAUDE.md points at it: naming one skill there lists nothing then.
+const listsSkills = !claude.includes(indexName) && own.some((n) => claude.includes(n));
+// A file git ignores comes and goes (a log, a build): its absence says nothing. Nor do the
+// index's own two files, which the checkpoint of a project that keeps its own names.
+const comesAndGoes = (path) => path === indexName || path === ".claude/usage.log" || git("check-ignore", path) !== "";
 for (const r of rows) {
   if (r.source === null) {
     flags.push([r.name, "does not load", "no SKILL.md in the folder"]);
@@ -186,7 +195,7 @@ for (const r of rows) {
     if (/YYYY|<|>|\*|\.\.\./.test(clean) || clean.startsWith("../")) continue;
     if ([project, join(skillsDir, r.name), ...otherRoots].some((root) => existsSync(join(root, clean)))) continue;
     const top = clean.split("/")[0];
-    if (existsSync(join(project, top)) || existsSync(join(skillsDir, r.name, top))) gone.add(clean);
+    if ((existsSync(join(project, top)) || existsSync(join(skillsDir, r.name, top))) && !comesAndGoes(clean)) gone.add(clean);
   }
   if (gone.size) flags.push([r.name, "points at nothing", `not in this repository${otherRoots.length ? " or the ones it also looks in" : ""}: ` + [...gone].slice(0, 4).join(", ") + (gone.size > 4 ? ` and ${gone.size - 4} more` : "")]);
   for (const other of rows) {
@@ -205,14 +214,17 @@ for (const [f, h] of Object.entries(copied.hashes ?? {})) {
   const text = f.startsWith(".claude/skills/") ? read(join(project, f)) : null;
   if (text !== null && createHash("sha256").update(text).digest("hex") !== h) flags.push([f.split("/")[2], "fleet copy edited here", f]);
 }
+const isSettled = ([name, what]) => settled.some(([n, w]) => n === name.toLowerCase() && what.toLowerCase().startsWith(w));
+const accepted = flags.filter(isSettled);
+flags = flags.filter((f) => !isSettled(f));
 
 // --- report, and write -------------------------------------------------------------------------
 if (flag("--json")) {
-  console.log(JSON.stringify({ own: rows.map(({ source, ...r }) => ({ ...r, bytes: source ? Buffer.byteLength(source) : 0 })), fleetCopies, fleetUses, flags, topCalls, countingSince }, null, 2));
+  console.log(JSON.stringify({ own: rows.map(({ source, ...r }) => ({ ...r, bytes: source ? Buffer.byteLength(source) : 0 })), fleetCopies, fleetUses, flags, accepted, topCalls, countingSince }, null, 2));
 } else {
   const flagged = new Set(flags.map((f) => f[0]));
   if (!own.length) console.log("No skills of the project's own.");
-  else console.log(`Skills: ${own.length} of the project's own, ${flagged.size} flagged${countingSince ? `, uses counted since ${countingSince}` : ", uses not counted (.gitignore does not list .claude/usage.log)"}.`);
+  else console.log(`Skills: ${own.length} of the project's own, ${flagged.size} flagged${accepted.length ? `, ${accepted.length} flag(s) accepted` : ""}${countingSince ? `, uses counted since ${countingSince}` : ", uses not counted (.gitignore does not list .claude/usage.log)"}.`);
   for (const [name, what, why] of flags) console.log(`! ${name}: ${what} (${why})`);
   for (const c of topCalls) console.log(`~ top-model subagent, ${c.at.slice(0, 16).replace("T", " ")} UTC: ${c.name}: ${c.note || "no reason given"}`);
 }
@@ -229,14 +241,16 @@ if (flag("--write") && own.length) {
   const text = `# Skill index
 
 *This project's own skills (\`project-rules.md\` §DOCS). Written by \`checkpoint\` through
-\`skill-index.mjs\`; type only in "What it is for" and "Also look in", the other repositories
-these skills name files in (\`../other-repo\`). "Last audit" is \`skill-audit\`'s. A use is a
+\`skill-index.mjs\`; type only in "What it is for", "Also look in" (the other repositories these
+skills name files in: \`../other-repo\`) and "Accepted" (a flag the owner has settled:
+\`checkpoint: shadows a fleet skill\`). "Last audit" is \`skill-audit\`'s. A use is a
 run: a \`SKILL.md\` read as a file is counted apart. Not seen: an agent with no hooks, and a cloud
 session that ended without a checkpoint.*
 
 **Counting since:** ${countingSince || "not counting: .gitignore does not list .claude/usage.log"}
 **Counted to:** ${newest > countedTo ? newest : countedTo || "nothing yet"}
 **Also look in:** ${alsoIn}
+**Accepted:** ${acceptedLine}
 
 | Skill | What it is for | Trigger words | Added | Last used | Uses | Last changed | Last audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
