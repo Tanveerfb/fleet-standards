@@ -28,6 +28,10 @@ Read the project's `design-system.md` (and `CLAUDE.md`, `decisions.md`) if they 
   what is there, name the closest family and variant — or Custom — and ask the owner to
   confirm it. On a yes, go to Step 7 and record it. **Do not re-choose a motif the project
   already has.**
+- **A client project** (`Options: client`; §CLIENT). The client's brand, deck or existing site
+  is the motif: describe it, confirm it with the owner, and go to Step 7 to record it. Never
+  offer the catalogue over it. Only a client who supplies no look, or asks in words for a new
+  one, goes to Step 2, and those words are recorded.
 - **Nothing yet** (a new project, or an identity being replaced) → Step 2.
 
 ## Step 2 — The brief

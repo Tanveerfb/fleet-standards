@@ -23,7 +23,8 @@ goes here; there is nowhere else for it to go.
      Project identity names the same files, and `sync-standards` copies exactly those.
 
      An option the project chose is imported too: `@rules/options/trello.md`,
-     `@rules/options/firebase.md`, `@rules/options/sqlite.md`. The credit option is not imported: the skills read it when
+     `@rules/options/firebase.md`, `@rules/options/sqlite.md`, `@rules/options/client.md`.
+     The credit option is not imported: the skills read it when
      they reach its step, and the Studio lines below carry the answers. The AI option is not
      imported either; it is read on demand, so a project that chose it keeps this line instead:
      **Read `rules/options/ai.md` before any work on an AI feature** — never act on memory
@@ -49,7 +50,7 @@ goes here; there is nowhere else for it to go.
   release, e.g. "work on `dev`; squash PR into `main`". No application code → name the production surface (the tenant, the
   platform) and whether it has live users (§SCOPE)>
 - **Rules**: <the files under `rules/` this project loads, then the options it chose, as in
-  §SCOPE: "app, ui, node, web · Options: firebase, trello, credit, no-ai". Every option
+  §SCOPE: "app, ui, node, web · Options: firebase, trello, credit, no-client, no-ai". Every option
   asked is listed, the credit and Trello included; a declined one is written `no-<name>` so
   it is not asked again. The same files as the import lines above;
   `sync-standards` reads this line>

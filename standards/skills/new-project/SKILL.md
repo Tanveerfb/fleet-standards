@@ -53,6 +53,10 @@ Then, through the question tool, where the spec does not settle them (§ASK):
      never imported) and do what it says: its two questions, the client's agreement for a
      client project, and a showcase yes filed as a request there. Local-only projects are
      asked too.
+   - **Built for a client?** — asked of a project with a visual surface (§CLIENT). A yes means
+     the client's own material and brand are the design: say so, and ask where that material
+     is kept, since it stays out of a public repository. Step 5 then records the client's look
+     and does not choose a motif over it.
    - **A Trello board** — its URL, or none.
    - **The backend: Firebase, SQLite or none** — for a kind with application code; a
      non-application repository is asked only if it will hold Firebase configuration.
@@ -130,10 +134,10 @@ standard's files alone; the work's own files come with the work.
    — never invented:
    - `CLAUDE.template.md` → `CLAUDE.md`:
      - **the imports**: one `@` line per file copied in step 1, the others deleted (the
-       template's comment lists them by kind); Trello and Firebase imported, AI and the
-       credit never — they are read on demand (§SCOPE);
+       template's comment lists them by kind); Trello, Firebase, SQLite and client imported,
+       AI and the credit never — they are read on demand (§SCOPE);
      - **the *Rules* line**: the same files and the options, e.g.
-       `app, node · Options: trello, no-credit, no-sqlite, no-ai` — the line the startup check and
+       `app, ui, node · Options: trello, no-credit, no-client, no-sqlite, no-ai` — the line the startup check and
        `sync-standards` read (§SCOPE);
      - **the *Deploys* line** from Step 1, the `Trello board:` line (a URL or `none`), the
        `Studio credit:` and `Studio showcase:` lines, and the `Motif:` line (`not chosen yet`
@@ -202,8 +206,9 @@ Each on its own yes from the owner (§GIT, *An approval does not generalise*):
 **Only if the project loads `rules/ui.md`.** Hand to **`design-motif`** now, before any
 interface work — the motif decides the tokens, and the tokens decide everything visual after
 them. Pass it the spec or the Step 1 description as the brief. Continue here once the motif
-is locked and recorded, and fill in the `Motif:` line in `CLAUDE.md`. A repository with no
-visual surface skips this step.
+is locked and recorded, and fill in the `Motif:` line in `CLAUDE.md`. **A client project**
+passes the client's material with it: the skill records that look as the motif and chooses
+nothing over it (§CLIENT). A repository with no visual surface skips this step.
 
 ## Step 6 — The rest of the checklist
 
@@ -238,7 +243,7 @@ Used once, here, so it lives in this skill rather than in a rules file every ses
 - [ ] Unless local only: the repository created, private unless said otherwise; branch
       protection on after the first push, or the first open item until then (Step 4.5)
 - [ ] Each option asked once and the answer recorded: studio credit and showcase, Trello
-      board (`Trello board:` line, a URL or `none`), Firebase, AI (§SCOPE)
+      board (`Trello board:` line, a URL or `none`), a client, Firebase, AI (§SCOPE)
 - [ ] The subagent models asked once, on their line in `conventions.md`, and the default set in
       `.claude/settings.json` (§AGENTS)
 - [ ] `fleet` plugin enabled in `.claude/settings.json`, the `AGENTS.md` and `GEMINI.md`

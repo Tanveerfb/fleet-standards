@@ -235,6 +235,11 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      `credit` with "the studio's own site", and ask nothing.
    - **Trello** — a `Trello board: <url or none>` line in `CLAUDE.md` (§TRELLO); a project
      with a board URL gets the option without a question.
+   - **Client** — only for a project that loads `rules/ui.md`. Say what the repository shows
+     (a client named in its documents, a brand that is not the studio's) and ask whether it is
+     built for a client. On a yes, say what changes at once (§CLIENT): the client's look is
+     the motif, and `client-review` runs before anything goes to them; ask where their
+     material is kept if it is in the repository and the repository is public.
    - **Firebase, SQLite and AI** — only for a kind with application code; a repository
      without it is asked about Firebase only if it holds Firebase configuration, and never
      about SQLite or AI (as `new-project` asks). Say what the repository shows and ask:
@@ -246,7 +251,7 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      and the exception is offered for removal (Step 2).
 
    Record each answer on the `Options:` part: a chosen option by name, **a declined one as
-   `no-<name>`** (`Options: trello, credit, no-firebase, no-sqlite, no-ai`), so no later sync
+   `no-<name>`** (`Options: trello, credit, no-client, no-firebase, no-sqlite, no-ai`), so no later sync
    asks it again. **Every option goes there, Trello and the credit included** (`trello` or
    `no-trello`, `credit` or `no-credit`): item 1 copies what this part declares, so an option
    missing from it is never copied or updated. Those two also keep their details on their own
