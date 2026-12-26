@@ -328,6 +328,31 @@ untrue or incomplete:
   status line: `in progress`, or `built` once its done-means criteria are verified. Without a
   board, the status word in the spec is the whole record; with one, Step 6 moves the card.
 
+**The open runs (§CHECKLISTS)**, where the project has `docs/checklists/` (or the folder its
+document map names, passed as `--dir`):
+
+1. **Move the rows this session touched** to the heading that is true now, with the editor
+   tools. **Under *Done*, ticked and dated, only what was seen working this session**, by the
+   owner or on the real thing, and the log entry says what showed it. Built and not seen goes
+   under *Built, you haven't seen it*. Only the session named in *Kept by* edits the file;
+   another sends it the rows.
+2. **Add what the owner placed** in a run and is not there yet. Their words, findings and
+   commits go in the run's notes file under the row's id.
+3. Then run both, and fix what `--check` finds while the session still knows why the row grew:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --summary
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --check
+   ```
+
+`Start here`, `roadmap.md` and a spec's status line name the run and row ids; they do not
+restate rows. **A release this checkpoint makes closes its run first**, by the `checklist`
+skill's *Close a run*, before Step 7. **No checklist yet, and one is due** (a process of
+several steps on its second run; a run that outlived a session or passed between sessions; a
+hand-kept list in `docs/STATUS.md`, `roadmap.md` or `issues.md` that became a tracker): note
+one proposal for Step 9, unless `decisions.md` records a no. **A step a run turned out to
+need** is offered for its template there too.
+
 **And the records other rules keep:**
 
 - **A design the owner locked this session** (§OWNER) — the approved mockup is moved to

@@ -123,6 +123,18 @@ is history. Read:
 `docs/record/` holds what the briefs used to say. Read it only when a line in
 `CLAUDE.md` or an area file is unclear, never as a matter of course.
 
+**The open runs, where the project has `docs/checklists/`** (§CHECKLISTS; the document map
+may name another folder, passed as `--dir`):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --open
+```
+
+It prints each open run's counts and rows. Take from it the rows whose turn is this
+session's, and those whose turn is `YOU`. A run whose goal has shipped with rows still open
+is a finding: it was never closed. Read a run's notes file only for a row being worked on. No
+script to run (another agent): read the open run file itself.
+
 If the status doc still holds its own session log, or stacks several "still
 true" blocks, say so in the report: the next checkpoint splits it.
 
@@ -273,13 +285,17 @@ Report, in this order and briefly:
      to answer before anything is built on it;
    - **its area `CLAUDE.md`** (§SCALE): an area file loads only when a file in its folder is
      read, so name the one for this work;
-   - **the map**, `docs/architecture.md`, where the project keeps one.
+   - **the map**, `docs/architecture.md`, where the project keeps one;
+   - **its row**, where the work is on an open run: the counts in a line ("1.0: 14 left, 3
+     yours, 5 built and not seen") and the ids that are this session's to do, never the
+     whole list.
 3. **The staleness list** — every claim that no longer holds, with what it said
    and what is actually true, including where the Trello board disagrees with
    `STATUS.md`. Empty is a fine and good answer; say so plainly.
 4. **What is the user's call** — anything flagged as the previous agent's
    invention, any open question the previous session raised, a rules copy that is
-   behind the master, and a studio credit not yet asked about (Step 7).
+   behind the master, a studio credit not yet asked about (Step 7), and the open runs' `YOU`
+   rows by id, the ones that hold other work first.
 
 **Then stop and wait.** Do not start the entry point. After a compact or a resume with a
 request of the owner's already waiting, the report comes first and the request is handled

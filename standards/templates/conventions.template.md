@@ -115,5 +115,7 @@ content**. Map what already covers each job rather than creating empty files.*
 | `environment.md` | <> — names, purposes and owners only, **never values** |
 | `docs/STATUS.md` | [`docs/STATUS.md`](./docs/STATUS.md) — the snapshot only |
 | `docs/log.md` | [`docs/log.md`](./docs/log.md) — the session log; `docs/record/` for the briefs' history |
+| `docs/checklists/` | <> — only once a process repeats (§CHECKLISTS) |
+| `docs/skills.md` | <> — only with skills of the project's own; written by script |
 | `issues.md` | <> |
 | `roadmap.md` | <> |

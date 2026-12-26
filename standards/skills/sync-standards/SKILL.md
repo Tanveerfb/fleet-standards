@@ -372,6 +372,14 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    fleet's), say how the two differ and offer to retire it in the same change: left in place,
    it refuses the reason the fleet's hook asks for. Its removal is the owner's yes.
 
+   **q. Run lists kept by hand (§CHECKLISTS): look and list, change nothing.** *If the project
+   tracks a process that repeats by hand* (a file per version or per character, a tracker
+   inside `docs/STATUS.md`, `roadmap.md` or `issues.md`), name it in the upgrade report, and
+   say the `checklist` skill can start **the next run** in the standard's shape. **Never
+   reshape a run in use**, and never build a template here. A project that keeps its runs in a
+   folder of its own keeps the folder: its path goes in `conventions.md`'s document map, on a
+   yes. A no is recorded in `decisions.md`, so the checkpoint does not propose it either.
+
    **r. The skill index (§DOCS).** *If the project has skills of its own* (folders in
    `.claude/skills/` that `copied.json` does not list) *and no `docs/skills.md`,* offer it.
    On a yes: add `.claude/usage.log` to `.gitignore` (the use log writes nothing until it is

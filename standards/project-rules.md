@@ -110,6 +110,7 @@ when it is updated.
 | `roadmap.md` | Phases. Slow moving | A phase changes |
 | `docs/architecture.md` | The map: modules, what each owns and depends on, data flow, where to find things (§SCALE) | A module is added, moved or removed |
 | `docs/specs/<feature>.md` | A feature or upgrade planned before it is built (§SPECS) | Written when planned; status kept current until built |
+| `docs/checklists/` | One file per run of a process that repeats (§CHECKLISTS) | Every session that moves a row |
 | `docs/skills.md` | The skill index: the project's own skills, what sets each off, when it last ran | Every checkpoint, by script, where the project has skills of its own |
 
 **Every file answers "who updates this and when", or it gets deleted.** An
@@ -437,6 +438,30 @@ repo alone.
 build on an open question — raise it. When the work is done, mark the spec built (or move its
 card to Done); a built spec is kept as a record and is never treated as pending work. The
 checkpoint keeps both current.
+
+---
+
+## §CHECKLISTS — Processes that repeat
+
+**A process gets a checklist once it repeats**: a release, a content update, a client
+revision, an art run. When a process of several steps is on its second run, or one run
+outlives a session or passes between sessions, its state lives in a run file. Not before.
+
+- **One template per process, one file per run**, under `docs/checklists/<process>/`. The
+  template is the order and the checks, never ticked. A skill holds the detail
+- **A row is one short line, and its heading is its state**: left to do, built but not seen,
+  held, done, moved or dropped. It ends with an id. **A tick means seen working (§TESTING)**
+- **The file is the list, not the detail.** The owner's words, findings and commits go in the
+  notes file beside it. `docs/STATUS.md`, the roadmap and commits point at ids and never
+  restate a row
+- **Something new joins the run the turn the owner places it.** What does not fit moves to the
+  next run's file, which may exist early. **A row moves or is dropped with its date; it is
+  never deleted**
+- **A run closes when its goal ships**: every row done, moved or dropped, compared with the
+  release notes where there are any
+
+`relay` reads the open rows, `checkpoint` moves them and runs the check, and the `checklist`
+skill starts, closes and templates a run.
 
 ---
 
