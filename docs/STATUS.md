@@ -8,17 +8,17 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 
 ## Start here
 
-**State:** **v4.2.0 is planned, nothing built** (2026-12-26): `docs/specs/v4.2.md` and its two
-companions, on the working branch `claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`,
-its name from an earlier release). v4.1.0 is the released version, on `main` as `d849deb`.
-**Next:** phase 1 of `docs/specs/v4.2.md` (#55, #56, #50, #52), on the owner's go to build.
-Phase 2 opens with a proof, before any script: that `CLAUDE_CODE_SUBAGENT_MODEL` in a
-project's settings moves a general-purpose subagent.
-**Blocked on:** the owner's go to build.
-**Don't trust:** the plan's claims about Claude Code come from its documentation on
-2026-12-26, not from a test, and it says which to prove first. Eighteen projects read 4.1.0,
-so syncs have run since the pilot's fixes, but nobody reported on them here. `new-project`, the
-two gates templates and `session-family` were not seen running from here.
+**State:** **v4.2.0 is built, not released** (2026-12-26), on the working branch
+`claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`, its name from an earlier release).
+Where each piece stands is the run file, `docs/checklists/release/4.2.0.md`. v4.1.0 is the
+released version, on `main` as `d849deb`.
+**Next:** the real syncs against this branch, rows 4.2-16 and 4.2-31 to 4.2-33: `toll-kits` and
+the Tinker Together sessions were briefed on 2026-12-26. Fix what they report, then the evals.
+**Blocked on:** the owner's answers in those sessions; their go for the evals (about $7 for all
+twenty-five), the banner's font download, and `git CPR`.
+**Don't trust:** no project has synced to 4.2.0 yet. The default subagent model was proved in the
+terminal, not in a new desktop session. The eight new eval cases have never run. The page
+scripts were tried on two fixture pages, not on a real site.
 **Live:** the owner follows over Remote Control as well as on the PC, answers choices in a
 line, and keeps one session going: checkpoint, compact, continue. They asked that a better
 option, where one is seen, be put to them with the question tool. Other local sessions can
