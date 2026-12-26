@@ -5,10 +5,10 @@
 //
 //   skills (all but those in SKIP_SKILLS)     -> <project>/.claude/skills/<name>/
 //   files the skills read        -> <project>/.claude/fleet/
-//   the two hooks                -> <project>/.claude/fleet/scripts/block-shell-writes.mjs and
-//                                   after-compact.mjs, registered in
+//   the hooks (HOOKS below)      -> <project>/.claude/fleet/scripts/, registered in
 //                                   <project>/.claude/settings.json (merged: nothing else in
-//                                   that file changes)
+//                                   that file changes but the default subagent model, where
+//                                   conventions.md names one)
 //
 // Inside the copies, `${CLAUDE_PLUGIN_ROOT}/` becomes `.claude/fleet/`, a path relative to the
 // project root, because only plugin skills get that variable substituted. A bare
@@ -19,8 +19,10 @@
 //   --check         writes nothing; lists what would change and exits 1 if anything would,
 //                   a stale copy included.
 //   --remove-stale  also deletes the stale copies. sync-standards runs it on the owner's yes.
-//   --hooks-only    the two hooks and their registration only, for a project that declined
-//                   the skill copies but keeps the hooks current. Nothing is listed as stale.
+//   --hooks-only    the hooks and their registration only, for a project that declined the
+//                   skill copies but keeps the hooks current. Nothing is listed as stale.
+//   --subagent-default  only the default subagent model in .claude/settings.json, from
+//                   conventions.md. With --check: reports.
 //   --credential-hook  only templates/pre-commit -> <project>/.githooks/pre-commit, with LF
 //                   line endings whatever the master checkout holds. With --check: reports.
 //
@@ -39,6 +41,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { projectSubagentModels } from "./hook-lib.mjs";
 import { REFERENCE, versionIn } from "./standard.mjs";
 
 const standards = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,6 +87,52 @@ if (args.includes("--credential-hook")) {
   if (!check) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, content);
+  }
+  process.exit(check ? 1 : 0);
+}
+
+// The project's default subagent model (§AGENTS): the `Subagent models:` line in
+// conventions.md is the answer, and the setting is written from it, so the two never disagree.
+const SUBAGENT_ENV = "CLAUDE_CODE_SUBAGENT_MODEL";
+function setSubagentDefault(settings) {
+  const models = projectSubagentModels(project);
+  if (!models) return false;
+  if (models.malformed) {
+    console.log("! conventions.md's `Subagent models:` line does not name small, default and top: the default model is not set from it.");
+    return false;
+  }
+  if (settings.env !== undefined && (settings.env === null || typeof settings.env !== "object" || Array.isArray(settings.env))) {
+    console.log(`! .claude/settings.json has an unexpected env: set ${SUBAGENT_ENV} to ${models.default} by hand.`);
+    return false;
+  }
+  if (settings.env?.[SUBAGENT_ENV] === models.default) return false;
+  settings.env = { ...settings.env, [SUBAGENT_ENV]: models.default };
+  console.log(`~ default subagent model: ${models.default} (conventions.md)`);
+  return true;
+}
+
+// --subagent-default: that one setting alone, for a project that takes no copies (local only).
+if (args.includes("--subagent-default")) {
+  const path = join(project, ".claude", "settings.json");
+  let own = {};
+  if (existsSync(path)) {
+    try {
+      own = JSON.parse(readFileSync(path, "utf8"));
+    } catch {
+      own = null;
+    }
+    if (!own || typeof own !== "object" || Array.isArray(own)) {
+      console.log("! .claude/settings.json is not a JSON object: left alone.");
+      process.exit(1);
+    }
+  }
+  if (!setSubagentDefault(own)) {
+    console.log("No default subagent model to set.");
+    process.exit(0);
+  }
+  if (!check) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, JSON.stringify(own, null, 2) + "\n");
   }
   process.exit(check ? 1 : 0);
 }
@@ -141,7 +190,7 @@ for (const item of hooksOnly ? [] : REFERENCE) {
 }
 if (!hooksOnly) planned.push([
   join(project, ".claude", "fleet", "README.md"),
-  `# Fleet standard — project copy\n\nCopied from the fleet standard v${version} by \`sync-standards\`, together with the\nskills in \`.claude/skills/\`, so they load in cloud sessions, which install no plugins.\n\`scripts/block-shell-writes.mjs\` is the §AGENTS shell-write hook and\n\`scripts/after-compact.mjs\` asks for relay after a compact or a resume; both are registered\nin \`.claude/settings.json\`.\n\n**Do not edit these files.** The next sync overwrites them. A fix goes back to\n\`Tanveerfb/fleet-standards\` through \`propose-standard\`.\n\nThis folder is what the last sync copied, **not the master**: never compare the project's\nrules against \`.claude/fleet/project-rules.md\` to decide whether it is current.\n`,
+  `# Fleet standard — project copy\n\nCopied from the fleet standard v${version} by \`sync-standards\`, together with the\nskills in \`.claude/skills/\`, so they load in cloud sessions, which install no plugins.\nThe hooks in \`scripts/\`, registered in \`.claude/settings.json\`:\n\n- \`block-shell-writes.mjs\`: files change through the editor tools (§AGENTS)\n- \`after-compact.mjs\`: relay first after a compact or a resume\n- \`subagent-model.mjs\`: a top-model subagent says why (§AGENTS)\n- \`use-log.mjs\`: counts skill uses in \`.claude/usage.log\`, which git ignores\n\n**Do not edit these files.** The next sync overwrites them. A fix goes back to\n\`Tanveerfb/fleet-standards\` through \`propose-standard\`.\n\nThis folder is what the last sync copied, **not the master**: never compare the project's\nrules against \`.claude/fleet/project-rules.md\` to decide whether it is current.\n`,
 ]);
 
 // The hooks a project carries for itself, because cloud sessions install no plugins:
@@ -149,13 +198,23 @@ if (!hooksOnly) planned.push([
 //                           too; both run, and a refusal from either is the same refusal.
 //   after-compact.mjs       relay first after a compact or a resume. The plugin's copy stays
 //                           silent when the project registers this one.
+//   subagent-model.mjs      §AGENTS' subagent guard. Says nothing until conventions.md has the
+//                           `Subagent models:` line; both copies give the same answer.
+//   use-log.mjs             counts skill uses. Writes nothing until .gitignore lists the log;
+//                           the plugin's copy stays silent as after-compact's does.
+// A script registered more than once is told apart by its matcher (`perMatcher`).
 const HOOKS = [
   { file: "block-shell-writes.mjs", event: "PreToolUse", matcher: "Bash|PowerShell" },
   // --project-copy: the script cannot always tell from paths that it is the project's copy.
   { file: "after-compact.mjs", event: "SessionStart", matcher: "compact|resume", args: " --project-copy" },
+  { file: "subagent-model.mjs", event: "PreToolUse", matcher: "Agent|Task" },
+  { file: "use-log.mjs", event: "PreToolUse", matcher: "Skill", args: " --project-copy", perMatcher: true },
+  { file: "use-log.mjs", event: "PreToolUse", matcher: "Read", if: "Read(**/SKILL.md)", args: " --project-copy", perMatcher: true },
+  { file: "use-log.mjs", event: "UserPromptExpansion", args: " --project-copy" },
+  { file: "use-log.mjs", event: "PostToolUse", matcher: "Agent|Task", args: " --project-copy" },
 ];
 const commandOf = (file, args = "") => `node "$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/${file}"${args}`;
-for (const { file } of HOOKS) {
+for (const file of new Set([...HOOKS.map((h) => h.file), "hook-lib.mjs"])) {
   planned.push([join(project, ".claude", "fleet", "scripts", file), master("scripts", file)]);
 }
 const settingsPath = join(project, ".claude", "settings.json");
@@ -171,16 +230,21 @@ if (existsSync(settingsPath)) {
   if (!settings || typeof settings !== "object" || Array.isArray(settings)) settingsReadable = false;
   if (!settingsReadable) {
     settings = {};
-    console.log(`! .claude/settings.json is not a JSON object: register the hooks by hand — ${HOOKS.map((h) => `${h.event} (${h.matcher}): ${commandOf(h.file, h.args)}`).join("; ")}`);
+    console.log(`! .claude/settings.json is not a JSON object: register the hooks by hand — ${HOOKS.map((h) => `${h.event} (${h.matcher ?? "no matcher"}${h.if ? `, if ${h.if}` : ""}): ${commandOf(h.file, h.args)}`).join("; ")}`);
   }
 }
 if (settingsReadable) {
   let added = false;
-  for (const { file, event, matcher, args } of HOOKS) {
+  for (const { file, event, matcher, args, if: only, perMatcher } of HOOKS) {
     const command = commandOf(file, args);
     const script = `.claude/fleet/scripts/${file}`;
     const list = Array.isArray(settings?.hooks?.[event]) ? settings.hooks[event] : null;
-    const registered = list?.find((entry) => Array.isArray(entry?.hooks) && entry.hooks.some((h) => typeof h?.command === "string" && h.command.includes(script)));
+    const registered = list?.find(
+      (entry) =>
+        Array.isArray(entry?.hooks) &&
+        entry.hooks.some((h) => typeof h?.command === "string" && h.command.includes(script)) &&
+        (!perMatcher || entry.matcher === matcher),
+    );
     if (registered) {
       // An older sync registered the guard for Bash alone, or the hook without its flag:
       // bring the registration up to date in place, never add a second one.
@@ -189,8 +253,13 @@ if (settingsReadable) {
         added = true;
       }
       for (const h of registered.hooks) {
-        if (typeof h?.command === "string" && h.command.includes(script) && h.command !== command) {
+        if (typeof h?.command !== "string" || !h.command.includes(script)) continue;
+        if (h.command !== command) {
           h.command = command;
+          added = true;
+        }
+        if (only && h.if !== only) {
+          h.if = only;
           added = true;
         }
       }
@@ -200,12 +269,13 @@ if (settingsReadable) {
     const hooksOk = typeof settings.hooks === "object" && settings.hooks !== null && !Array.isArray(settings.hooks);
     if (hooksOk) settings.hooks[event] ??= [];
     if (!hooksOk || !Array.isArray(settings.hooks[event])) {
-      console.log(`! .claude/settings.json has an unexpected hooks.${event}: register it by hand — ${matcher}: ${command}`);
+      console.log(`! .claude/settings.json has an unexpected hooks.${event}: register it by hand — ${matcher ?? "no matcher"}: ${command}`);
       continue;
     }
-    settings.hooks[event].push({ matcher, hooks: [{ type: "command", command, timeout: 10 }] });
+    settings.hooks[event].push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", ...(only ? { if: only } : {}), command, timeout: 10 }] });
     added = true;
   }
+  if (setSubagentDefault(settings)) added = true;
   if (added) planned.push([settingsPath, JSON.stringify(settings, null, 2) + "\n"]);
 }
 

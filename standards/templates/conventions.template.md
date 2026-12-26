@@ -16,6 +16,11 @@ and ask.** Neither wins by default — a conflict usually means one of the two i
 and resolving it is the owner's decision, not an inference. The divergences below are already
 settled; anything not listed here follows the fleet rules.
 
+**Subagent models:** small <NAME> · default <NAME> · top <NAME>
+
+*(§AGENTS. The owner's answer, asked once. The scripts read this line: keep its shape. After
+changing it, run the copier with `--subagent-default`, or the next sync does.)*
+
 ---
 
 <!-- Only for a repository without application code (`rules/non-application.md`). Delete

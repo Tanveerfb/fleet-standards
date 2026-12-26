@@ -361,6 +361,17 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    Only where the project loads the file the rule is in. Finding nothing is said in a line.
    Nothing here is fixed by the sync, and none of it stops the sync.
 
+   **p. The subagent models (§AGENTS).** *If `conventions.md` has no `Subagent models:`
+   line,* ask once, as `new-project` Step 1 does (the models your own Agent tool offers now,
+   as three tiers, the recommended set first), and write the line under the header of
+   `conventions.md` in the template's shape. *If the owner declines,* record it in
+   `decisions.md` and write no line: the hook then says nothing. Step 5's copier sets the
+   default from the line; a project that takes no copies runs it with `--subagent-default`.
+   *If the line is there and the setting disagrees,* the line wins. *If the project has a
+   subagent hook of its own* (a `PreToolUse` entry on `Agent` or `Task` that is not the
+   fleet's), say how the two differ and offer to retire it in the same change: left in place,
+   it refuses the reason the fleet's hook asks for. Its removal is the owner's yes.
+
    **A release that needs a new check adds it here**, as the next letter, and names it in its
    changelog entry's *What a project must change* list, so every later sync runs it and a
    project several versions behind takes the same path.
@@ -389,7 +400,7 @@ if `CLAUDE.md`'s *Deploys* line says local only** — with no remote, no cloud s
 open the repository, and the copies would be dead weight — **or if `decisions.md` records
 the owner declining the copies**: ask as Step 4 (a) says, and never copy them unasked.
 **Declining the skill copies is not declining the hooks.** A project that declined them,
-and is not local only, is still offered the two hooks on their own: the same commands with
+and is not local only, is still offered the hooks on their own: the same commands with
 `--hooks-only` added, which copies and registers the hooks and nothing else (a hand copy of
 the shell-write guard from an older sync is brought up to date the same way). A no is
 recorded in `decisions.md` like any refusal.
@@ -418,16 +429,21 @@ skills are never on that list (`.claude/fleet/copied.json` records what the sync
 owner; keeping it is a granted divergence for `conventions.md`, and taking the fleet skill
 means the owner renames or retires theirs first.
 Otherwise run the same command without `--check`. It writes every skill but `new-project`, `machine-inventory` and `session-family` to `.claude/skills/` and the files
-they read to `.claude/fleet/`, and adds two hooks to `.claude/settings.json`, merged with
-whatever the file already holds: the §AGENTS shell-write hook
-(`.claude/fleet/scripts/block-shell-writes.mjs`) and the relay-after-compact hook
-(`.claude/fleet/scripts/after-compact.mjs`, `SessionStart` on `compact|resume`). On the
-owner's machine each skill then appears twice, as `/checkpoint` and `/fleet:checkpoint`, and
-the shell-write hook runs twice, once from the plugin; that is expected, and both behave the
-same. A project that keeps a stricter hook of its own (one refusing every `<<`) keeps it
-beside this one. The plugin's relay-after-compact hook stays silent where the project registers its
-own, so that instruction arrives once. A local-only project, skipped here, gets both hooks
-from the plugin. **A project with its own relay-after-compact hook** from before v3.9 can
+they read to `.claude/fleet/`, and adds the fleet's hooks to `.claude/settings.json`, merged
+with whatever the file already holds, their scripts in `.claude/fleet/scripts/`:
+
+- the §AGENTS shell-write guard (`block-shell-writes.mjs`);
+- relay after a compact or a resume (`after-compact.mjs`);
+- the §AGENTS subagent guard (`subagent-model.mjs`), silent until check (p)'s line exists,
+  with the default subagent model set from that line;
+- the use log (`use-log.mjs`), which writes nothing until `.gitignore` lists it (check (r)).
+
+On the owner's machine each skill then appears twice, as `/checkpoint` and
+`/fleet:checkpoint`, and the two guards run twice, once from the plugin; that is expected,
+and both copies answer the same. A project that keeps a stricter hook of its own (one refusing
+every `<<`) keeps it beside this one. The plugin's relay-after-compact hook and its use log
+stay silent where the project registers its own, so the instruction arrives once and a use is
+counted once. A local-only project, skipped here, gets the hooks from the plugin. **A project with its own relay-after-compact hook** from before v3.9 can
 drop it now: offer that, never remove it unasked.
 
 **Other agents.** Check the project root has `AGENTS.md` (read by Codex, Copilot and Cursor)

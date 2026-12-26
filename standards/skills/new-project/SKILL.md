@@ -60,7 +60,13 @@ Then, through the question tool, where the spec does not settle them (§ASK):
      hosted. Ask the driver with it, and record it in `decisions.md`.
    - **AI features** — and, for a web project, the tooling: Firebase AI Logic, the Vercel AI
      SDK, or both (§AI lays out the trade-offs). Step 4 hands to `ai-setup`.
-4. **For a web project only:** zustand and zod needed or not (§STATE).
+4. **The subagent models** (§AGENTS), one question. Read the models your own Agent tool offers
+   now, never a list from memory, and map them to the three tiers: **small** for searches and
+   lookups, **default** a capable middle one, **top** the most capable. Offer that set first,
+   recommended, so one tap answers it; an owner who has no view on models gets it. Say what a
+   cheaper and a dearer set would change. An agent with no per-subagent model says so and
+   leaves the line out.
+5. **For a web project only:** zustand and zod needed or not (§STATE).
 
 Play the answers back in a few lines before Step 2.
 
@@ -137,7 +143,7 @@ standard's files alone; the work's own files come with the work.
        headless test command; a tool's interpreter; a non-application repository says no
        commands exist and describes the platform (`rules/non-application.md`).
    - `conventions.template.md` → `conventions.md` — `Audited against` the rules version just
-     copied; no divergences yet. **A game or a non-application repository** keeps its profile
+     copied; the `Subagent models:` line from Step 1; no divergences yet. **A game or a non-application repository** keeps its profile
      block from the template and deletes the other.
    - `decisions.template.md` → `decisions.md` — a first entry recording the kind, the
      *Deploys* choice, each option's answer and the stack choices, and why, from the spec or
@@ -153,9 +159,10 @@ standard's files alone; the work's own files come with the work.
   `fleet@tanveerfb` (the exact block is in `sync-standards`, Step 5).
 - **Skill copies for cloud sessions**, which install no plugins — run
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/copy-skills-to-project.mjs" "<project root>"` once
-  `project-rules.md` is in place (`sync-standards`, Step 5, explains the copies). **Skip this
-  for a local-only project**: no cloud session can open it, and the plugin gives it both
-  hooks.
+  `project-rules.md` and `conventions.md` are in place (`sync-standards`, Step 5, explains the
+  copies). It also sets the default subagent model from `conventions.md`. **A local-only
+  project** runs it with `--subagent-default` instead, which does only that: no cloud session
+  can open the project, and the plugin gives it the hooks.
 - **`AGENTS.md` and `GEMINI.md`** — the pointer from `templates/AGENTS.template.md`; in an
   existing `AGENTS.md`, above any generated block, never inside it.
 - **The credential hook (§SECURITY)** — copy `${CLAUDE_PLUGIN_ROOT}/templates/pre-commit` to
@@ -232,6 +239,8 @@ Used once, here, so it lives in this skill rather than in a rules file every ses
       protection on after the first push, or the first open item until then (Step 4.5)
 - [ ] Each option asked once and the answer recorded: studio credit and showcase, Trello
       board (`Trello board:` line, a URL or `none`), Firebase, AI (§SCOPE)
+- [ ] The subagent models asked once, on their line in `conventions.md`, and the default set in
+      `.claude/settings.json` (§AGENTS)
 - [ ] `fleet` plugin enabled in `.claude/settings.json`, the `AGENTS.md` and `GEMINI.md`
       pointers and the credential hook in place; the skill copies made unless local only
       (Step 4)

@@ -819,7 +819,7 @@ if (section("Skill copies (standards/scripts/copy-skills-to-project.mjs)")) {
   const after = settingsOf(existing);
   check(
     "existing settings are kept when the hooks are merged in",
-    after.enabledPlugins["fleet@tanveerfb"] === true && after.hooks.PreToolUse.length === 2 && hookEntries(existing).length === 1 && compactEntries(existing).length === 1,
+    after.enabledPlugins["fleet@tanveerfb"] === true && after.hooks.PreToolUse.some((e) => e.matcher === "Write" && e.hooks[0].command === "x") && hookEntries(existing).length === 1 && compactEntries(existing).length === 1,
   );
   writeFileSync(join(existing, ".claude", "settings.json"), "{not json");
   const broken = run("node", [script, existing]);

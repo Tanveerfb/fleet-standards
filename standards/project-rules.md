@@ -218,6 +218,18 @@ issues is the churn, status is the current position.
   suggest from its list; only then search. A cloud session has no such file and assumes
   nothing about the owner's machine. A project that needs a tool records it in its own
   `environment.md`, so a machine without it finds out at setup
+- **Every subagent names its model, and the main session judges which.** A subagent with no
+  model of its own inherits the session's, so a session on the most capable model pays for it
+  on every lookup. The owner is asked once per project, and the answer is one line in
+  `conventions.md`: `Subagent models: small <name> · default <name> · top <name>`. The default
+  does the coding, the audits and anything complex or that reads images; the small one does
+  research, searches and small jobs. **The top model is for a job that demands it, never a
+  default:** the call's description starts `TOP-OK: <why>`, and the owner is told. A fork
+  runs on the session's own model, so it counts as one. A large batch is cut by the session
+  first, so a subagent sees only what survived. The default is also set in
+  `.claude/settings.json`, which catches a call that names nothing, and a hook
+  (`scripts/subagent-model.mjs`) refuses a top-model call or a fork with no reason; what they
+  miss is still forbidden
 
 ---
 
@@ -446,6 +458,7 @@ Copilot, Cursor, Gemini CLI or any other.
 | Claude's built-in browser, Claude in Chrome (`rules/web.md` §TESTING) | The agent's own browser control; Playwright stays the last resort |
 | A Design canvas or an Artifact (§OWNER) | A static page outside anything deployed; the locked record is then one HTML file |
 | Context7, Trello and GitHub MCP tools | The same MCP servers configured in that agent, or `gh`; with none, say so |
+| A subagent's model and the `TOP-OK:` reason (§AGENTS) | The agent's own per-subagent model setting; with none, say so and keep large batches out of subagents |
 | `fleet` plugin, `${CLAUDE_PLUGIN_ROOT}` | `~/.agents/fleet/`, installed by `install-skills.mjs` |
 
 Where an agent has no equivalent at all, it says so rather than quietly skipping the rule.
