@@ -339,6 +339,17 @@ does not restate them.
   entry naming it. Building follows the locked mockup; changing a locked design takes a new
   mockup round
 - **Mobile is first-class** — it must work properly on a phone, not merely not break
+- **Design for many.** Before anything is shown or built, ask: will this still look good, and
+  still work, with a lot in it? Try it full: about 50 items, 10 or more kinds, the longest
+  name, a very large number, on a phone too. It goes for everything, not only screens: a data
+  shape, a query, a tool, a document
+  - **A mockup shows it full,** and says what is filler
+  - **What grows gets a place that does not.** A long list scrolls, or pages, in its own box
+    and keeps its place; choices that can pass about five are one control that opens a panel,
+    not a row of pills or tabs
+  - **Nothing is hard-coded to today's handful** where a new item should show by itself
+  - **The limit:** only where it can plausibly grow. A general mechanism for one fixed case is
+    still needless complexity
 - **Consistency, modularisation, QoL — on everything touched**, without being asked, not only
   on work with a spec. **A second version is the same job done twice**, whatever its size or
   name: a smaller copy on another screen counts. Three checks, before building and again

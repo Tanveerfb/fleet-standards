@@ -115,7 +115,8 @@ than stacking them on the page. It keeps the primary task legible and scales as
 the page grows.
 
 Use for: filters and advanced search, create and edit forms, detail from a list,
-settings, bulk actions, confirmations.
+settings, bulk actions, confirmations. A filter or sort whose options can grow starts here,
+even while there are only three (§OWNER, *Design for many*).
 
 Do not use for: the page's primary task, anything repeated many times in a row,
 or content that must be read alongside what is behind it — those want a panel or
