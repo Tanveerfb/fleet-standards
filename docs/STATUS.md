@@ -12,11 +12,11 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 `claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`, its name from an earlier release).
 Where each piece stands is the run file, `docs/checklists/release/4.2.0.md`. v4.1.0 is the
 released version, on `main` as `d849deb`.
-**Next:** rows 4.2-32 to 4.2-34 (two more syncs, and the fixed layout script on a real site),
-then all twenty-five evals, which the owner approved on 2026-12-26 for after the syncs. Two
+**Next:** rows 4.2-32 and 4.2-34 (`godot-toll`'s sync, and the fixed layout script on a real
+site), then all twenty-five evals, which the owner approved on 2026-12-26 for after the syncs. Two
 pilots have run; their twenty-four faults are fixed (`docs/audits/2026-12-26-pilot-4.2.md`).
-**Blocked on:** the owner starting the two syncs in those projects' sessions (a message from here
-is held where the permission modes differ); the banner's font download; `git CPR`.
+**Blocked on:** the owner starting `godot-toll`'s sync in its own session (a message from here is
+held where the permission modes differ); the banner's font download; `git CPR`.
 **Don't trust:** the fixes made after the pilots have tests or fixtures, not a second run on those
 projects. The default subagent model was proved in the terminal, not in a desktop session. The
 eight new eval cases have never run. `client-review`, `checklist` and `skill-audit` have not run
@@ -108,7 +108,10 @@ plain text in `E:\Installed`. It was not opened.
 
 ## Open items
 
-1. **v4.2.0's five proof syncs** (`docs/specs/v4.2.md`), each in the project's own session.
+1. **The client rules have never run on a real client project** (§CLIENT, `client-review`, the
+   *Untouched* list). The owner skipped that pilot on 2026-12-26: holidays, no client project
+   active. The next one that starts work is the proof: sync it, then `client-review` before
+   anything goes out.
 2. **Two projects the update check told have not synced** (one on 4.0.0, one on 3.8.0); the
    check's own record on the owner's PC names them.
 3. **G6 was not picked:** relay's credential-hook check is wrong on a husky project, and in
