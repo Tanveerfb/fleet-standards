@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>No fault, for layout-pass.js</title>
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui }
+  header { position: sticky; top: 0; background: #fff }
+  main { padding: 0 16px }
+  nav a { display: inline-block; padding: 8px }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .drawer { position: fixed; top: 0; right: -320px; width: 300px }
+</style>
+<header><nav><a href="/">Home</a><a href="/about">About</a></nav></header>
+<main>
+  <h1>A clean page</h1>
+  <p>Some words, <strong>bold ones</strong>, and <a href="/x">a link inside a sentence</a>.</p>
+  <span class="sr">Only a screen reader reads this long sentence, which is one pixel wide on screen</span>
+  <section class="grid">
+    <article><h3>One</h3><p>Text.</p></article>
+    <article><h3>Two</h3><p>Text that is longer and wraps onto another line.</p></article>
+  </section>
+  <label><input type="checkbox"> A small box inside a label tall enough to tap, by its padding<br>&nbsp;</label>
+  <aside class="drawer">A closed drawer, off the screen</aside>
+</main>
+</html>

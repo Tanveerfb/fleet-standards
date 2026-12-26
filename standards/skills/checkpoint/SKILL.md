@@ -83,8 +83,8 @@ procedure — publishing, record-keeping, tenant changes — and a skill is how 
 being rediscovered.
 
 **Never edit the fleet's own skills here.** In a synced project, `.claude/skills/` also holds
-copies of the fleet skills (`checkpoint`, `relay`, `sync-standards`, `design-motif`,
-`ai-setup`, `propose-standard`; `.claude/fleet/README.md` marks a synced project). The next
+copies of the fleet skills (`.claude/fleet/copied.json` lists them, and marks a synced
+project). The next
 sync overwrites them and flags any edit as tampering. An improvement to one of those goes back
 to the master through `propose-standard`, and is offered as that.
 
@@ -475,7 +475,10 @@ headless run — in the project's own form from `CLAUDE.md`'s *Commands*. Record
 what it said in the log entry. **A failure stops any push that deploys** — on a
 single-branch project, the push is the release — and is said in Step 8; a working branch may
 still be pushed, the failure named in the commit message. A repository with nothing to build
-says so in a line. MAX's M4 is this run done claim by claim.
+says so in a line. MAX's M4 is this run done claim by claim. **In a web project, a session that
+changed the shell, a token or a shared component** owes the pages that use it a `layout-pass`,
+and a release owes the whole site one (`rules/web.md` §TESTING): say in the log entry whether it
+ran. One not run is the first open item, and before a release it is run, not noted.
 
 **If not a repo:** say so plainly in your final summary to the user ("not a git repo, nothing to
 commit") and skip the rest of this step; Steps 8 and 9 still run. Do not suggest `git init`

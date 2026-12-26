@@ -1,7 +1,7 @@
 {
   "name": "fleet",
   "displayName": "Fleet standard",
-  "description": "The fleet coding standard (project-rules.md), its templates, and the skills that apply it: checkpoint, relay, new-project, design-motif, ai-setup, sync-standards, propose-standard, machine-inventory, session-family, checklist. A startup check offers sync-standards when a project's rules fall behind, a second hook runs relay after a compact or a resume, a shell-write guard refuses inline scripts and file-writing heredocs, a subagent guard asks why before the top model is used, and a use log counts a project's own skills",
+  "description": "The fleet coding standard (project-rules.md), its templates, and the skills that apply it: checkpoint, relay, new-project, design-motif, ai-setup, sync-standards, propose-standard, machine-inventory, session-family, checklist, skill-audit, layout-pass, client-review. A startup check offers sync-standards when a project's rules fall behind, a second hook runs relay after a compact or a resume, a shell-write guard refuses inline scripts and file-writing heredocs, a subagent guard asks why before the top model is used, and a use log counts a project's own skills",
   "author": {
     "name": "Tanveer (tanveerfb)"
   },

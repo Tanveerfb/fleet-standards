@@ -3,7 +3,7 @@
 // sessions (Claude Code on the web) install no plugins, but they do load a repository's own
 // `.claude/skills/`. Run by sync-standards (Step 5); not meant to be run by hand.
 //
-//   skills (all but those in SKIP_SKILLS)     -> <project>/.claude/skills/<name>/
+//   skills (all but SKIP_SKILLS, and NEEDS by the Rules line) -> <project>/.claude/skills/<name>/
 //   files the skills read        -> <project>/.claude/fleet/
 //   the hooks (HOOKS below)      -> <project>/.claude/fleet/scripts/, registered in
 //                                   <project>/.claude/settings.json (merged: nothing else in
@@ -42,6 +42,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { projectSubagentModels } from "./hook-lib.mjs";
+import { parseRulesLine } from "./rules-line.mjs";
 import { REFERENCE, versionIn } from "./standard.mjs";
 
 const standards = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,6 +65,15 @@ if (!existsSync(join(project, "project-rules.md"))) {
 // cloud sessions, which have no machine of the owner's to inventory. session-family: a
 // family is local sessions only, and never messages a cloud one.
 const SKIP_SKILLS = new Set(["new-project", "machine-inventory", "session-family"]);
+// Copied only where the project's *Rules* line declares the file each one works from, with the
+// script it runs. One left from a set the project has since dropped is listed as stale.
+const NEEDS = {
+  "client-review": { file: "rules/options/client.md", scripts: ["page-words.js"] },
+  "layout-pass": { file: "rules/web.md", scripts: ["layout-pass.js"] },
+};
+const claudeMd = join(project, "CLAUDE.md");
+const declared = parseRulesLine(existsSync(claudeMd) ? readFileSync(claudeMd, "utf8") : "")?.files ?? [];
+const wanted = (skill) => !NEEDS[skill] || declared.includes(NEEDS[skill].file);
 const rewrite = (text) => text.replaceAll("${CLAUDE_PLUGIN_ROOT}/", ".claude/fleet/");
 // Line endings: a Windows checkout with core.autocrlf holds CRLF, in the master and in the
 // project alike. Every copy is written with LF and compared with LF, so a file that differs
@@ -172,7 +182,7 @@ function isOwnSkill(name) {
 const planned = []; // [target, content]
 for (const name of hooksOnly ? [] : readdirSync(join(standards, "skills"))) {
   // Folders only: a stray file in skills/ is not a skill.
-  if (SKIP_SKILLS.has(name) || !statSync(join(standards, "skills", name)).isDirectory()) continue;
+  if (SKIP_SKILLS.has(name) || !wanted(name) || !statSync(join(standards, "skills", name)).isDirectory()) continue;
   if (isOwnSkill(name)) {
     ownSkills.push(name);
     continue;
@@ -214,7 +224,12 @@ const HOOKS = [
   { file: "use-log.mjs", event: "PostToolUse", matcher: "Agent|Task", args: " --project-copy" },
 ];
 // What the copied skills run in the project itself, where a cloud session has no plugin.
-const PROJECT_SCRIPTS = ["checklists.mjs", "skill-index.mjs", "skill-shape.mjs"];
+const PROJECT_SCRIPTS = [
+  "checklists.mjs",
+  "skill-index.mjs",
+  "skill-shape.mjs",
+  ...Object.keys(NEEDS).filter(wanted).flatMap((skill) => NEEDS[skill].scripts),
+];
 const commandOf = (file, args = "") => `node "$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/${file}"${args}`;
 for (const file of new Set([...HOOKS.map((h) => h.file), "hook-lib.mjs", ...(hooksOnly ? [] : PROJECT_SCRIPTS)])) {
   planned.push([join(project, ".claude", "fleet", "scripts", file), master("scripts", file)]);

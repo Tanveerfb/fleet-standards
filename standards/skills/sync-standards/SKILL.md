@@ -362,6 +362,9 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    - *Legal pages (§SECURITY).* A privacy policy, terms or cookie notice whose promises
      (what is kept, for how long, how it is deleted) `data-model.md` does not record. Only
      the comparison: whether the code keeps a promise is the project's own audit.
+   - *A layout pass (`rules/web.md` §TESTING).* A web project with no
+     `docs/audits/*-layout-pass.md`: its next client review or release runs `layout-pass`.
+     The sync never runs it.
    - *A revision with nothing fenced off (§SPECS).* On a client project, an open revision spec
      with no *Untouched* list, or one with no starting commit.
 
@@ -453,8 +456,10 @@ skills are never on that list (`.claude/fleet/copied.json` records what the sync
 `relay` or `checkpoint`): the script never overwrites it and copies the rest. Name it to the
 owner; keeping it is a granted divergence for `conventions.md`, and taking the fleet skill
 means the owner renames or retires theirs first.
-Otherwise run the same command without `--check`. It writes every skill but `new-project`, `machine-inventory` and `session-family` to `.claude/skills/` and the files
-they read to `.claude/fleet/`, and adds the fleet's hooks to `.claude/settings.json`, merged
+Otherwise run the same command without `--check`. It writes the skills to `.claude/skills/`:
+all but `new-project`, `machine-inventory` and `session-family`, with `layout-pass` only where
+the *Rules* line declares `web` and `client-review` only where it declares `client` (so write
+that line first). The files they read to `.claude/fleet/`, and adds the fleet's hooks to `.claude/settings.json`, merged
 with whatever the file already holds, their scripts in `.claude/fleet/scripts/`:
 
 - the §AGENTS shell-write guard (`block-shell-writes.mjs`);

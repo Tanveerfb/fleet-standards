@@ -203,6 +203,13 @@ GSAP where it is genuinely the better tool, with the reason in `decisions.md`.
   `~/.claude/machine.md` lists what is installed and the commands. Name in the report which
   engines were checked and which were not. A desktop browser at phone size is a layout
   check, not proof of how a phone renders the page
+- **A layout pass over the whole site** before a build goes to a client for review and before
+  every release: every public route at **360, 390, 820, 1024 and 1440px**, in each theme the
+  site has. After a change to a shared piece (the shell, a token, a shared component), the
+  routes that use it, at the same widths. Measured by script first, then looked at by eye. The
+  `layout-pass` skill has the script and the steps, and records what was checked, fixed, left
+  on purpose and not covered in `docs/audits/<date>-layout-pass.md`. A fix that restores an
+  approved design goes straight in; one that changes a look goes through a mockup (§OWNER)
 - No end-to-end suite by default. If a project needs one, that is a decision, recorded in
   `decisions.md`
 
