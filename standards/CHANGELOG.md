@@ -33,7 +33,7 @@ v2.0.0 used different numbers again (v2.0.0 §6 Styling = v2.3.0 §12, §7 Askin
 
 ---
 
-## 4.2.0 · Satluj — unreleased
+## 4.2.0 · Satluj — 2026-12-26
 
 Eleven proposals from projects on v4.1.0, six of them from one client revision that went
 wrong, and two systems for projects that have grown: checklists for a process that repeats,

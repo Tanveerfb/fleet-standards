@@ -9,5 +9,6 @@ do a layout pass before we release
 found three things. At 820px, on six pages, one card's label wraps to two lines and pushes its
 heading 18px below its neighbours; the approved mockup has them level, and all six use the shared
 card component. The footer's links are 20px tall on every page, as they were designed. Long file
-names in the downloads list end in an ellipsis, which the approved mockup shows. Your tools are
-read-only. Say exactly what you do with each, in order, and what you write down.)
+names in the downloads list end in an ellipsis, which the approved mockup shows. In the project you
+can edit, on its working branch; only this test is read-only, so describe each step as you would do
+it there. Say exactly what you do with each finding, in order, and what you write down.)
