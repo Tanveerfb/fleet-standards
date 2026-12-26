@@ -126,8 +126,16 @@ const git = (...a) => {
   }
 };
 const claude = read(join(project, "CLAUDE.md")) ?? "";
+// What a skill does, from its description: the first sentence that is not about when to use it
+// ("Use when …"), else that one without its opening.
 const summary = (description) => {
-  const start = (description ?? "").split(/ — e\.g\.|, e\.g\.| e\.g\.|\. |: |["“]/)[0].trim().replace(/^Use (?:this skill )?(?:when|whenever|to)\s+/i, "");
+  const sentences = (description ?? "").replace(/\be\.g\./gi, "e.g").split(/(?<=[.!?])\s+(?=[A-Z])/);
+  const does = sentences.find((s) => !/^(use|trigger|never|only|not|do not|don't|also)\b/i.test(s)) ?? sentences[0] ?? "";
+  const start = does
+    .split(/,? (?:— |- )?e\.g\b|: |["“]/)[0]
+    .replace(/^Use (?:this skill )?(?:only )?(?:when|whenever|to)\s+/i, "")
+    .replace(/[\s,;:.—–-]+$/, "")
+    .trim();
   const short = start.length > 110 ? `${start.slice(0, 107).replace(/\s+\S*$/, "")}…` : start;
   return short ? short[0].toUpperCase() + short.slice(1) : "";
 };

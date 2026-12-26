@@ -354,7 +354,8 @@ document map names, passed as `--dir`):
 `Start here`, `roadmap.md` and a spec's status line name the run and row ids; they do not
 restate rows. **A release this checkpoint makes closes its run first**, by the `checklist`
 skill's *Close a run*, before Step 7. **No checklist yet, and one is due** (a process of
-several steps on its second run; a run that outlived a session or passed between sessions; a
+several steps on its second run, unless each run ends in the session that starts it; a run
+that outlived a session or passed between sessions; a
 hand-kept list in `docs/STATUS.md`, `roadmap.md` or `issues.md` that became a tracker): note
 one proposal for Step 9, unless `decisions.md` records a no. **A step a run turned out to
 need** is offered for its template there too.
@@ -476,9 +477,10 @@ what it said in the log entry. **A failure stops any push that deploys** — on 
 single-branch project, the push is the release — and is said in Step 8; a working branch may
 still be pushed, the failure named in the commit message. A repository with nothing to build
 says so in a line. MAX's M4 is this run done claim by claim. **In a web project, a session that
-changed the shell, a token or a shared component** owes the pages that use it a `layout-pass`,
-and a release owes the whole site one (`rules/web.md` §TESTING): say in the log entry whether it
-ran. One not run is the first open item, and before a release it is run, not noted.
+changed the shell, a token or a shared component** owes the pages that use it a `layout-pass`
+(`rules/web.md` §TESTING): say in the log entry whether it ran. One not run is the first open
+item. **Before a release, the newest pass must cover the code that ships**: pages changed since
+its commit are swept first, and a release that changed none owes nothing.
 
 **If not a repo:** say so plainly in your final summary to the user ("not a git repo, nothing to
 commit") and skip the rest of this step; Steps 8 and 9 still run. Do not suggest `git init`

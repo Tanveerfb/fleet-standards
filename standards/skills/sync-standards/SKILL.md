@@ -193,7 +193,7 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      projects refused, for a reason of their own: "a fleet sync must not put the import
      back", 70 KB of Next.js rules that did not apply. **Never restore any of them unasked**;
      Step 5 checks the same list before each of its items. Quote the entry, say what changed (the
-     core is about 31 KB, all of it applies to every kind, and the kind's files are the only
+     whole core applies to every kind, say its size as it is now, and the kind's files are the only
      others loaded), and ask. A no stands: leave the imports out, but **still write the
      *Rules* line, ending `· read, not imported`** (`Rules: app, ui, game · Options:
      no-trello · read, not imported`), so this sync and the next know which files to copy
@@ -241,7 +241,8 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      (a client named in its documents, a brand that is not the studio's) and ask whether it is
      built for a client. On a yes, say what changes at once (§CLIENT): the client's look is
      the motif, and `client-review` runs before anything goes to them; ask where their
-     material is kept if it is in the repository and the repository is public.
+     material is kept if it is in the repository and the repository is public. **The studio's
+     own site and its own records are not asked**: record `no-client`, and say so.
    - **Firebase, SQLite and AI** — only for a kind with application code; a repository
      without it is asked about Firebase only if it holds Firebase configuration, and never
      about SQLite or AI (as `new-project` asks). Say what the repository shows and ask:
@@ -349,7 +350,9 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    `gates-python.yml`, copied to `.github/workflows/` with `cp` on the owner's yes, as for
    any workflow. Say what it needs first: `.nvmrc` and a committed lockfile for Node,
    `uv.lock` for Python. *If a workflow already runs some of the gates,* name the ones it
-   lacks and leave the file to the owner. A build that needs secrets is said, not solved
+   lacks and leave the file to the owner. **Compare its action pins with the template's too:**
+   where the template pins a newer release of an action the workflow uses, name both, and change
+   it on the owner's yes, as for any workflow. A build that needs secrets is said, not solved
    here: the template's comment says how.
 
    **o. Findings from newer rules: look and list, change no code.** A rule that asks for
@@ -365,8 +368,8 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      (what is kept, for how long, how it is deleted) `data-model.md` does not record. Only
      the comparison: whether the code keeps a promise is the project's own audit.
    - *A layout pass (`rules/web.md` §TESTING).* A web project with no
-     `docs/audits/*-layout-pass.md`: its next client review or release runs `layout-pass`.
-     The sync never runs it.
+     `docs/audits/*-layout-pass.md`: its next client review, or the next release that changes a
+     page, runs `layout-pass`. The sync never runs it.
    - *A revision with nothing fenced off (§SPECS).* On a client project, an open revision spec
      with no *Untouched* list, or one with no starting commit.
 
@@ -385,8 +388,9 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    it refuses the reason the fleet's hook asks for. Its removal is the owner's yes.
 
    **q. Run lists kept by hand (§CHECKLISTS): look and list, change nothing.** *If the project
-   tracks a process that repeats by hand* (a file per version or per character, a tracker
-   inside `docs/STATUS.md`, `roadmap.md` or `issues.md`), name it in the upgrade report, and
+   tracks a process that repeats by hand* (a file per version, per character or per week, a
+   tracker inside `docs/STATUS.md`, `roadmap.md` or `issues.md`; not a single list that never
+   closes, such as the things only the owner can do), name it in the upgrade report, and
    say the `checklist` skill can start **the next run** in the standard's shape. **Never
    reshape a run in use**, and never build a template here. A project that keeps its runs in a
    folder of its own keeps the folder: its path goes in `conventions.md`'s document map, on a

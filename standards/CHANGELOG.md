@@ -46,7 +46,7 @@ and a way to see which of a project's own skills are used. Additions, and one lo
   one file per run under `docs/checklists/`, made from a template. A row is one line, its
   heading is its state, its id comes last, and its detail lives in a notes file beside it. A
   tick means seen working. Every project carries the rule; none has a checklist before a
-  process repeats.
+  process repeats, and a run that starts and ends in one session needs none.
 - **§AGENTS — every subagent names its model, and the main session judges which.** The owner is
   asked once per project; the answer is a line in `conventions.md`, which also sets the default
   a call without a model runs on. A top-model call or a fork says why (`TOP-OK:`), and the owner
@@ -64,7 +64,8 @@ and a way to see which of a project's own skills are used. Additions, and one lo
 - **`rules/ui.md` §DESIGN — a note on feel reopens the lock.** Visual work pauses until the owner
   has ruled on every element the note could reach. Issue #50.
 - **`rules/web.md` §TESTING — a layout pass over the whole site**, at five widths, before a
-  client review and before a release. Issue #53.
+  client review. Before a release, the newest pass must cover the code that ships: only pages
+  changed since are swept, and a release that changed none needs nothing. Issue #53.
 - **§OWNER — loosened: a Design canvas's source is a locked mockup's record**, with a picture of
   each locked artboard beside it. Issue #52.
 
@@ -90,8 +91,17 @@ and a way to see which of a project's own skills are used. Additions, and one lo
   with its spec, and says whether a layout pass is owed. **Relay** reads the open rows and
   carries a three-strikes count on.
 - **`sync-standards`** gains checks p (subagent models), q (run lists kept by hand) and r (the
-  skill index); c asks about a client; o looks for a missing layout pass and a revision with
-  nothing fenced off.
+  skill index); c asks about a client; n compares a workflow's action pins with the template's;
+  o looks for a missing layout pass and a revision with nothing fenced off.
+- **A project's own hooks are never changed by a sync.** One that shared a group with the fleet's
+  had been widened with it. **One refused hook stays refused** (`--without <hook>`), `--check`
+  says each registration it would change, and hook scripts are read, tried on a copy and told to
+  the owner in a line each, with the code on offer, in place of hundreds of lines.
+- A project that keeps its own `checkpoint` or `relay` is told what the fleet's gained, and gets
+  the scripts they run.
+
+Real syncs of three repositories by two projects' own sessions found twenty-four faults before the
+release (`docs/audits/2026-12-26-pilot-4.2.md`), all fixed.
 
 ### Hooks and scripts
 
@@ -114,7 +124,7 @@ Say "sync standards"; it does or offers each of these.
 | With a visual surface: is asked once whether it is built for a client | c |
 | With skills of its own: is offered the skill index, and `.claude/usage.log` in `.gitignore` | r |
 | With a run list kept by hand: is told its next run can start in the new shape. The one in use is left alone | q |
-| A web project: runs a layout pass before its next client review or release | o |
+| A web project: runs a layout pass before its next client review, or its next release that changes a page | o |
 | A client project with an open revision spec: gets an *Untouched* list and a starting commit | o |
 
 ---

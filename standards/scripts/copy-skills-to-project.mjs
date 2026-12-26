@@ -362,7 +362,7 @@ for (const [target, content] of planned) {
   const rel = slash(relative(project, target));
   if (rel !== settingsRel) hashes[rel] = hash(content);
 }
-planned.push([manifestPath, JSON.stringify({ version, ...(refused.size ? { without: [...refused].sort() } : {}), files: [...new Set(recorded)].sort(), hashes }, null, 2) + "\n"]);
+planned.push([manifestPath, JSON.stringify({ version, ...(unreleased ? { pilot: label } : {}), ...(refused.size ? { without: [...refused].sort() } : {}), files: [...new Set(recorded)].sort(), hashes }, null, 2) + "\n"]);
 const manifestRel = slash(relative(project, manifestPath));
 
 for (const name of ownSkills) {

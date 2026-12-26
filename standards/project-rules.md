@@ -451,7 +451,8 @@ checkpoint keeps both current.
 
 **A process gets a checklist once it repeats**: a release, a content update, a client
 revision, an art run. When a process of several steps is on its second run, or one run
-outlives a session or passes between sessions, its state lives in a run file. Not before.
+outlives a session or passes between sessions, its state lives in a run file. Not before, and
+not for a run that starts and ends in one session: its skill is enough.
 
 - **One template per process, one file per run**, under `docs/checklists/<process>/`. The
   template is the order and the checks, never ticked. A skill holds the detail

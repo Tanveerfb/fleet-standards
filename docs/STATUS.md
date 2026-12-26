@@ -12,13 +12,15 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 `claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`, its name from an earlier release).
 Where each piece stands is the run file, `docs/checklists/release/4.2.0.md`. v4.1.0 is the
 released version, on `main` as `d849deb`.
-**Next:** the real syncs against this branch, rows 4.2-16 and 4.2-31 to 4.2-33: `toll-kits` and
-the Tinker Together sessions were briefed on 2026-12-26. Fix what they report, then the evals.
-**Blocked on:** the owner's answers in those sessions; their go for the evals (about $7 for all
-twenty-five), the banner's font download, and `git CPR`.
-**Don't trust:** no project has synced to 4.2.0 yet. The default subagent model was proved in the
-terminal, not in a new desktop session. The eight new eval cases have never run. The page
-scripts were tried on two fixture pages, not on a real site.
+**Next:** rows 4.2-32 to 4.2-34 (two more syncs, and the fixed layout script on a real site),
+then all twenty-five evals, which the owner approved on 2026-12-26 for after the syncs. Two
+pilots have run; their twenty-four faults are fixed (`docs/audits/2026-12-26-pilot-4.2.md`).
+**Blocked on:** the owner starting the two syncs in those projects' sessions (a message from here
+is held where the permission modes differ); the banner's font download; `git CPR`.
+**Don't trust:** the fixes made after the pilots have tests or fixtures, not a second run on those
+projects. The default subagent model was proved in the terminal, not in a desktop session. The
+eight new eval cases have never run. `client-review`, `checklist` and `skill-audit` have not run
+on a project.
 **Live:** the owner follows over Remote Control as well as on the PC, answers choices in a
 line, and keeps one session going: checkpoint, compact, continue. They asked that a better
 option, where one is seen, be put to them with the question tool. Other local sessions can

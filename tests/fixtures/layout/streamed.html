@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Content that arrives after load, as React streams it, for layout-pass.js</title>
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui }
+  .cut { width: 120px; overflow: hidden; white-space: nowrap }
+</style>
+<!-- `load` fires on the skeleton. The one fault is in the content that is swapped in 900 ms later:
+     a sweep that finds nothing here measured the waiting room. -->
+<main id="slot"><template id="B:0"></template><p>Loading</p></main>
+<div hidden id="S:0"><h1>The page itself</h1><p class="cut">This sentence is cut by a box that hides it</p></div>
+<script>
+  addEventListener("load", () => setTimeout(() => {
+    const content = document.getElementById("S:0");
+    document.getElementById("slot").replaceChildren(...content.childNodes);
+    content.remove();
+  }, 900));
+</script>
+</html>

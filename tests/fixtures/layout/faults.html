@@ -13,25 +13,34 @@
   .over { position: relative; height: 40px }
   .over span { position: absolute; left: 0; top: 0 }
   .strip { display: flex; overflow-x: auto; white-space: nowrap; gap: 24px }
-  .tiny { display: inline-block; width: 16px; height: 16px; padding: 0; border: 1px solid }
+  .tiny { display: inline-block; width: 16px; height: 16px; padding: 0; border: 1px solid; margin: 0 }
   .reveal { opacity: 0; transition: opacity .1s }
   .reveal.in { opacity: 1 }
-  .eyebrow::before { content: "Case study" }
+  .prose > * { margin: 0 0 20px }
+  .prose pre { background: #eee; padding: 8px }
+  .prose .tight { margin-bottom: 0 }
 </style>
 <main>
   <h1>Faults</h1>
-  <section class="grid" id="cards">
+  <div class="grid" id="cards">
     <article><span class="label">Short</span><h3>First card</h3></article>
     <article><span class="label">A label that wraps to several lines when the column is narrow</span><h3>Second card</h3></article>
     <article><span class="label">Short</span><h3>Third card</h3></article>
-  </section>
+  </div>
   <p class="cut">This sentence is cut by a box that hides it</p>
   <p class="ellipsis">This one ends in an ellipsis on purpose</p>
   <div class="over"><span>Text on the bottom</span><span>Text on the top</span></div>
   <div class="strip"><b>A strip that is meant to scroll</b><b>sideways on every width here</b><b>and is no fault</b><b>however long it is and grows</b></div>
-  <button class="tiny" aria-label="Close"></button>
+  <div style="font-size:0"><button class="tiny" aria-label="Close"></button><button class="tiny" aria-label="Open"></button></div>
   <p>A <a href="#cards">link inside a sentence</a> is exempt from the size rule.</p>
   <img src="missing.png" alt="A picture that is missing" width="80" height="40">
+  <div class="prose"><p>One paragraph.</p><p class="tight">A code block touches this one.</p><pre>code</pre><p>Another.</p><p>And another.</p></div>
+  <div>
+    <section><h2>Section one</h2></section>
+    <section><h2>Section two</h2></section>
+    <section style="padding-left: 7px"><h2>Section three, seven pixels in</h2></section>
+    <section><h2>Section four</h2></section>
+  </div>
   <div style="height: 1200px"></div>
   <div class="reveal"><p class="cut" id="late">Shown only once it is scrolled to, and cut too</p></div>
   <div style="width: 700px; background: #eee" id="wide">A block 700 pixels wide</div>

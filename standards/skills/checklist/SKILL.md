@@ -65,7 +65,9 @@ Left 2 · yours 1 · built, not seen 1 · held 1 · done 1
 ## Start a run
 
 1. **Is it due a checklist?** The process is on its second run, or this run will outlive the
-   session or pass between sessions, or the owner asked. A one-off with three steps is not.
+   session or pass between sessions, or the owner asked. A one-off with three steps is not, and
+   neither is a run that starts and ends in one session (a small site's release, three times a
+   day): its skill is enough.
 2. **No template yet:** build it with the owner from how the last run really went (the log,
    the skill, the list they kept by hand): the steps in order, the check that makes each done,
    the points where their word is needed marked **STOP**. Show it, then write

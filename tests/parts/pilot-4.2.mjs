@@ -52,6 +52,8 @@ section("What a project that declined the skill copies still needs (P4, P8)");
   check("and they run from there", runs.status === 0 && run("node", [join(dir, ".claude/fleet/scripts/checklists.mjs"), dir, "--check"]).status === 0, runs.stderr);
   const top = /^## (\d+\.\d+\.\d+)[^\n]*/m.exec(read("standards/CHANGELOG.md"));
   check("the version it says it copies is the one it copies", out.includes(/unreleased$/.test(top[0]) ? `fleet v${top[1]}, unreleased` : `fleet v${top[1]})`), out.split("\n").at(-2));
+  const kept = JSON.parse(readFileSync(join(dir, ".claude/fleet/copied.json"), "utf8"));
+  check("and copied.json tells a trial copy from a release", Boolean(kept.pilot) === /unreleased$/.test(top[0]), kept.pilot);
 }
 
 section("Small faults (P6, P7, P9, P12)");
@@ -81,6 +83,14 @@ section("Small faults (P6, P7, P9, P12)");
   writeFileSync(join(game, ".claude", "usage.log"), `${new Date().toISOString()}\tskill\tart\tcalled\t\n`);
   index("--write");
   check("uses are counted after an index that started empty", /\| `art` \|.*\| 1 \|/.test(readFileSync(file, "utf8")));
+
+  // What a skill is for, from its description (the studio site's pilot, S9).
+  const say = (description) => {
+    const dir = project(`say-${description.length}`, { ".claude/skills/a/SKILL.md": `---\nname: a\ndescription: ${description}\n---\n` });
+    return JSON.parse(run("node", [at("skill-index.mjs"), dir, "--json"]).stdout).own[0].what;
+  };
+  check("what it does, not when to use it", say('Use when a post is due — e.g. "write a post". Takes a post from topic to scheduled. Never publishes.') === "Takes a post from topic to scheduled");
+  check("with only a trigger, that, and no dangling dash", say('Use when the site goes to production — e.g. "ship it".') === "The site goes to production");
 
   const early = "2026-12-26T21:30:00.000Z"; // 27 December, 08:30, in Melbourne
   const day = run("node", ["--input-type=module"], { input: `import { localDay } from ${JSON.stringify(pathToFileURL(at("hook-lib.mjs")).href)}; console.log(localDay(${JSON.stringify(early)}))`, env: { ...process.env, TZ: "Australia/Melbourne" } }).stdout.trim();
