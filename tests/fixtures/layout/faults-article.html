@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Two faults in the shape a real article page had them, for layout-pass.js</title>
+<!-- Both were on a live site and were missed by checks written for them, which passed on the
+     simpler shapes in faults.html. The code block's background is on the <pre>, inside a bare
+     wrapper that also holds its copy button. The page has two sections beside an article, too few
+     to say which is off without the site's own header and footer. -->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui }
+  header, footer, main { padding: 0 24px }
+  nav a { display: inline-block; padding: 8px 16px 8px 0 }
+  .prose > * { margin: 0 0 20px }
+  .prose > .tight { margin-bottom: 0 }
+  .code { position: relative }
+  .code pre { margin: 0; background: #eee; padding: 8px }
+  .code button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px }
+  .off { margin-left: -4px }
+</style>
+<header><nav><a href="/">Home</a><a href="/blog">Blog</a></nav></header>
+<main>
+  <article class="prose">
+    <h1>An article</h1>
+    <p>One paragraph.</p>
+    <p class="tight">A code block touches this one.</p>
+    <div class="code"><pre>code</pre><button aria-label="Copy"></button></div>
+    <p>Another.</p>
+    <p>And another.</p>
+  </article>
+  <section><h2>Read next</h2></section>
+  <section class="off"><h2>Four pixels to the left</h2></section>
+</main>
+<footer><p>The studio's name</p></footer>
+</html>

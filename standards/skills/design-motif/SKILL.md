@@ -28,6 +28,10 @@ Read the project's `design-system.md` (and `CLAUDE.md`, `decisions.md`) if they 
   what is there, name the closest family and variant — or Custom — and ask the owner to
   confirm it. On a yes, go to Step 7 and record it. **Do not re-choose a motif the project
   already has.**
+- **A client project** (`Options: client`; §CLIENT). The client's brand, deck or existing site
+  is the motif: describe it, confirm it with the owner, and go to Step 7 to record it. Never
+  offer the catalogue over it. Only a client who supplies no look, or asks in words for a new
+  one, goes to Step 2, and those words are recorded.
 - **Nothing yet** (a new project, or an identity being replaced) → Step 2.
 
 ## Step 2 — The brief
@@ -69,7 +73,8 @@ names alone on this route.
    the owner is on a phone. Each tile is one motif applied to the same small set of pieces,
    in this project's own name and words: a heading, a paragraph, a button, a card and an
    input, in light and in dark. The same pieces in every tile, so the motif is the only
-   difference. A tile, not a page: no hero, no layout.
+   difference, with the longest heading and value the project will really have among them
+   (§OWNER, *Design for many*). A tile, not a page: no hero, no layout.
 3. Show the page, then ask with the question tool: one of the candidates, **another
    round** with different candidates, or **another way in** (back to Step 3).
 4. **None picked is a normal outcome, not a failure**: draft the next round from what the
@@ -122,8 +127,9 @@ PC-only game. It shows:
 
 - the motif in its **signature places** — hero, an empty state, the moment the product
   exists for;
-- an **ordinary form and table** in the same motif, proving that restraint holds and
-  content stays readable;
+- an **ordinary form and table** in the same motif, **shown full** (§OWNER, *Design for
+  many*: about 50 rows, the longest name, a very large number, the filler said to be filler),
+  proving that restraint holds and content stays readable;
 - the entry's **watch-outs**, checked — contrast, reduced motion, performance.
 
 Show it the way this environment allows (open the file, a preview, an artifact), ask what
@@ -131,7 +137,9 @@ works and what does not, and revise. **Keep going until the owner says it is loc
 mockup is a starting point. Offer an alternative variant when feedback says the direction is
 wrong rather than the details.
 
-On lock, move the approved mockup to `docs/design/motif.html` (committed, never deployed).
+On lock, move the approved mockup to `docs/design/motif.html`, or, for a Design canvas, its
+source to `docs/design/motif/` with a picture per locked artboard and a `README.md` (§OWNER).
+Committed, never deployed.
 
 ## Step 6 — Check the result against the rules
 

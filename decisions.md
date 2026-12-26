@@ -648,3 +648,57 @@ Calls the agent made, for the owner to overrule:
 - **The fleet `session-family` skill is the owner's machine-wide copy without the first
   family's project names.** The owner's copy in `~/.claude/skills/` was not touched; with
   v4.1 installed both exist until the owner removes theirs.
+
+## 2026-12-26 — v4.2.0: the plan
+
+The owner planned it with Fable on 2026-12-21 and brought the three documents here; every
+earlier pick is in the *Decided* tables of `docs/specs/v4.2.md` and its two companions. Checked
+against this repository and Claude Code's documentation, the draft left four questions, all
+answered by question on 2026-12-26:
+
+- **#54: a project-wide default subagent model, and a light hook** for the top model, forks and
+  the Plan helper. Turned down: the draft's hook refusing every call that names no model. It
+  would also refuse helpers whose own definition names a cheap one. The price, told to the
+  owner: only the written rule pushes small jobs to the small tier.
+- **A checklist row's state is its heading**, its id last, its detail in a notes file. Turned
+  down: a state word on every row, the owner's own pick of 21 December; `toll-kits` had since
+  moved to headings, and the owner had asked there for checklists to stay short.
+- **Five projects prove the release**, the Tinker Together site and one client website joining
+  the owner's three. Turned down: the site alone; the three alone, which hold no website and
+  no client work.
+- **The checkpoint asks in one box of four at most**, with a box before it only for client pages
+  or out-of-scope changes. Turned down: always two boxes; never more than one.
+
+**#56 joined the release** by the agent's call: it was raised after the plan, on the owner's
+words, and the plan takes every open proposal.
+
+## 2026-12-26 — v4.2.0: what was decided while it was built
+
+The owner's:
+
+- **§CHECKLISTS' wording**, approved as shown, then a limit after a pilot read it literally: a run
+  that starts and ends in one session needs no file. Turned down: a file for every run.
+- **The layout pass before a release** must only cover the code that ships: pages changed since the
+  newest pass, all of them where a shared piece changed, none where no page did. A full pass took
+  about thirty minutes on a site released up to three times a day. Turned down: a full pass every
+  release; none before releases.
+- **Hook scripts are read, tried on a copy and told in a line each**, with the code on offer.
+  Turned down: showing the owner every script in full, which a phone cannot carry.
+- **The client pilot was skipped:** holidays, and no client project active.
+- **The evals:** all twenty-five, up to $10; and the release once they passed.
+
+Calls the agent made, for the owner to overrule:
+
+- **A project's own hook is never changed by a sync**, and one refused hook stays refused
+  (`--without`), kept in `copied.json`.
+- **A model the project's line does not name needs a reason**, like the top one: the guard cannot
+  know which is dearer.
+- **The use log writes nothing until git ignores it**, so no project's tree turns dirty unasked.
+- **`layout-pass.js` loads pages in frames**, as issue #53 had it, after the plan had said to resize
+  the browser: one call sweeps the site. It measures what is still invisible, because an owner on a
+  phone always has the browser out of sight.
+- **A flag in the skill index can be accepted**, so a decision is not reported as a fault at every
+  checkpoint.
+- **Two eval cases were reworded, not loosened:** the replies were right and the questions unclear.
+- **At the release, rules nobody has seen working on a project stay unticked** and move to the next
+  run (`docs/checklists/release/4.3.0.md`), as §CHECKLISTS says of any other row.

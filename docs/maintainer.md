@@ -11,6 +11,10 @@ versions of the same rules file at once.
 
 ## Releasing a change
 
+**A release is a run of [`docs/checklists/release/`](checklists/release/_template.md)**
+(§CHECKLISTS): the order and the checks are there, one file per version. This section is the
+detail behind its rows.
+
 - **The rules set** is `project-rules.md`, every file in `standards/rules/` and every file
   in `standards/rules/options/`. They share one version, the `**Version:**` line in the
   core's header. A change to any of them bumps it: patch for wording, minor for an addition
@@ -19,7 +23,7 @@ versions of the same rules file at once.
   effect. A section that moves to another file keeps its name, so a reference by name still
   holds. The entry ends with **What a project must change**: each thing a project already
   on the standard has to do to move up, naming the `sync-standards` Step 4 check that does it.
-  The checks run from a to o. A change no existing check covers gets a new check in the same
+  The checks run from a to r. A change no existing check covers gets a new check in the same
   release, with the next letter, so the sync's upgrade report finds it in every project
   behind.
 - **The changelog heading** is `## x.y.z · Name — yyyy-mm-dd`. The name is the major
@@ -60,7 +64,11 @@ versions of the same rules file at once.
   standard, that file in `REFERENCE` in `standards/scripts/standard.mjs`. Decide whether
   projects get a copy: `copy-skills-to-project.mjs` copies every skill except those in its
   `SKIP_SKILLS` list (today `new-project`, `machine-inventory` and `session-family`, which a
-  cloud session has no use for). Keep the description within the budget under *Checks*.
+  cloud session has no use for). **A skill that belongs to a rules file or an option**
+  (`layout-pass` to `web`, `client-review` to `client`) goes in its `NEEDS`, with the scripts it
+  runs, and is copied only where the project's *Rules* line declares that file. A script every
+  project's skills run goes in `PROJECT_SCRIPTS`. Add the name to `FLEET_NAMES` in
+  `skill-index.mjs` (a test compares it). Keep the description within the budget under *Checks*.
 - **The update check** — `standards/hooks/hooks.json` runs
   `standards/scripts/check-rules-version.mjs` on every `SessionStart`: always on `startup`,
   and at most once a day per project on `compact|resume` (the owner keeps sessions alive,
@@ -87,12 +95,33 @@ versions of the same rules file at once.
   other source, in a project with neither `docs/STATUS.md` nor `project-rules.md`, and on
   every error. The plugin's copy also stays silent when the project's
   `.claude/settings.json` registers the project's own copy, so the instruction arrives once.
+- **The subagent guard and the default model** — `subagent-model.mjs` runs before every Agent
+  call and reads the `Subagent models:` line in the project's `conventions.md`. No line, no
+  opinion. The copier writes the same line's default into the project's `.claude/settings.json`
+  as `CLAUDE_CODE_SUBAGENT_MODEL`, which is what catches a call that names nothing. **No model
+  is named in the standard's files.** What was proved, and how, is in `docs/specs/v4.2.md`;
+  prove it again when Claude Code changes how a subagent's model is chosen.
+- **The use log** — `use-log.mjs` is registered four times, told apart by the event. It writes
+  only where the project's `.gitignore` lists `.claude/usage.log`, and the plugin's copy is
+  silent where the project registers its own, so a use counts once. `hook-lib.mjs` holds what the
+  two hooks share and is copied beside them. A new kind of entry is a new `kind` in the log's
+  second column: `skill-index.mjs` ignores kinds it does not know.
+- **The page scripts** — `layout-pass.js` and `page-words.js` run inside a page, so Node can only
+  check that they parse. After changing either, try it by hand: serve this repository
+  (`python -m http.server`), open `tests/fixtures/layout/clean.html` in the built-in browser,
+  load the script with a `<script>` tag, and sweep the four fixtures. `faults.html` holds one of
+  each fault and must give eleven findings; `faults-article.html` two; `clean.html` none;
+  `streamed.html` one, in the content that arrives after `load`. A false finding on a real site
+  gets its shape added to `clean.html` before it is fixed. **A new check is tried on the page it
+  was written for, with the fault put back:** two checks passed on simple shapes made here and
+  missed both faults on the site they came from. **Test with the browser pane
+  hidden too**: it then paints about once a second, which is how an owner on a phone has it.
 - **Skill copies** — `standards/scripts/copy-skills-to-project.mjs` copies the skills into a
   project for cloud sessions, rewriting `${CLAUDE_PLUGIN_ROOT}/` to `.claude/fleet/`. Keep
   every reference to a standard file in a skill in that `${CLAUDE_PLUGIN_ROOT}/<file>` form
   so the rewrite catches it. A bare `${CLAUDE_PLUGIN_ROOT}` with no slash is left alone; the
-  skills use it to tell a plugin session from a project copy. It also copies the shell-write
-  and relay-after-compact hooks and merges their registration into the project's
+  skills use it to tell a plugin session from a project copy. It also copies the hooks in its
+  `HOOKS` list and merges their registration into the project's
   `.claude/settings.json`, leaving every other setting as it was and an unreadable file
   untouched. A file a project's agent must read (`process-x.md`) goes in `REFERENCE` in
   `standards/scripts/standard.mjs`, which this script and `install-skills.mjs` both read.
@@ -100,8 +129,10 @@ versions of the same rules file at once.
   `version`. **Also run `claude plugin validate standards`**: only that form parses each
   skill's frontmatter, and a skill whose frontmatter fails to parse loads with no name or
   description and never appears in a session (`checkpoint` and `relay`, until v4.0.0: a
-  colon followed by a space in the description). Its one expected warning is the missing
-  icon.
+  colon followed by a space in the description). Claude Code 2.1.322 reads a colon now, but an
+  unquoted ` #` still cuts the description off there, and other agents may refuse both: the
+  fleet's own skills hold neither (`skill-shape.mjs`, `strict`). Its one expected warning is the
+  missing icon.
 
 ## What "release" means here
 
@@ -119,11 +150,15 @@ private drift survey (`fleet-drift.md` in the owner's plans repository).
   skill silently; the version agrees in the rules file, the changelog and the README; relative links resolve
   and HTML comments close; the credential hook passes every tracked file and blocks ten
   fake key shapes; every script behaves in every case. **CI runs it on every push and pull
-  request** (`.github/workflows/checks.yml`), with `claude plugin validate .`.
-- **Behaviour evals** — `standards/evals/`, seventeen cases on the riskiest behaviour
+  request** (`.github/workflows/checks.yml`), with `claude plugin validate .`. It runs in parts,
+  side by side, about eight seconds: put new tests in a file of their own in `tests/parts/`,
+  which it picks up, and share helpers through `tests/lib.mjs`. **It reads tracked files, so
+  `git add` a new one before trusting a green run.**
+- **Behaviour evals** — `standards/evals/`, twenty-five cases on the riskiest behaviour
   (relay's trigger, the git step and `cpr` per *Deploys* value, skill proposals, the pause,
   the log split, the document map, relay reading the *Rules* line, `sync-standards` asking
-  first, `propose-standard` filing an issue, the motif's *Show me*, a new game project). They
+  first, `propose-standard` filing an issue, the motif's *Show me*, a new game project, a tick
+  meaning seen, an audit asking first, a client's preview held, a layout fault sorted). They
   cost model usage, so they are run by hand before releasing a change to a skill or to §GIT;
   the README there has the command. A failing case is a skill that reads ambiguously or a
   case asking the wrong question — never loosen a grader to get green. **A change to what a

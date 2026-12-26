@@ -16,6 +16,11 @@ and ask.** Neither wins by default — a conflict usually means one of the two i
 and resolving it is the owner's decision, not an inference. The divergences below are already
 settled; anything not listed here follows the fleet rules.
 
+**Subagent models:** small <NAME> · default <NAME> · top <NAME>
+
+*(§AGENTS. The owner's answer, asked once. The scripts read this line: keep its shape. After
+changing it, run the copier with `--subagent-default`, or the next sync does.)*
+
 ---
 
 <!-- Only for a repository without application code (`rules/non-application.md`). Delete
@@ -110,5 +115,7 @@ content**. Map what already covers each job rather than creating empty files.*
 | `environment.md` | <> — names, purposes and owners only, **never values** |
 | `docs/STATUS.md` | [`docs/STATUS.md`](./docs/STATUS.md) — the snapshot only |
 | `docs/log.md` | [`docs/log.md`](./docs/log.md) — the session log; `docs/record/` for the briefs' history |
+| `docs/checklists/` | <> — only once a process repeats (§CHECKLISTS) |
+| `docs/skills.md` | <> — only with skills of the project's own; written by script |
 | `issues.md` | <> |
 | `roadmap.md` | <> |

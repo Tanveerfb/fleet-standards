@@ -32,7 +32,11 @@ the session's work.
 may name a checkout of `fleet-standards` on its branch ("sync against
 `E:\…\fleet-standards`"). Then read every `${CLAUDE_PLUGIN_ROOT}/` and `.claude/fleet/` path
 in this skill from that checkout's `standards/` folder, run its scripts from there, say in
-the report which folder and branch it was, and skip the rest of this step.
+the report which folder and branch it was, and skip the rest of this step. **Note its commit now**
+(`git -C <master> rev-parse --short HEAD`): a pilot's master is still being worked on, and the
+owner says yes to what the report was made from. Compare it again before Step 4. If it moved,
+read `git -C <master> diff --stat <noted> HEAD -- standards`, and say what of it reaches this
+project before copying anything.
 
 **First: are you running the project's own copy of this skill?** If the paths above read
 `.claude/fleet/` rather than an absolute plugin path, you are (a cloud session, or a machine
@@ -82,8 +86,10 @@ so a plain diff shows a whole file changed. Diff with
 `git diff --no-index --ignore-cr-at-eol` (or `diff --strip-trailing-cr`); the scripts already
 compare this way.
 
-**On Windows, run the scripts from PowerShell** if Git Bash prints a Node version manager's
-environment error or turns `/e/...` into a wrong path: `node "<full Windows path>" …`.
+**On Windows, give every path as `E:/…`**, to `git` and to the scripts alike. Git Bash's own
+`/e/…` form is turned into a Windows path for most programs but not for all, and not for a path
+with an apostrophe in it: `git diff --no-index` and `git -C` then say *Could not access*. Run the
+scripts from PowerShell if Git Bash prints a Node version manager's environment error.
 
 Then branch:
 
@@ -191,7 +197,7 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      projects refused, for a reason of their own: "a fleet sync must not put the import
      back", 70 KB of Next.js rules that did not apply. **Never restore any of them unasked**;
      Step 5 checks the same list before each of its items. Quote the entry, say what changed (the
-     core is about 31 KB, all of it applies to every kind, and the kind's files are the only
+     whole core applies to every kind, say its size as it is now, and the kind's files are the only
      others loaded), and ask. A no stands: leave the imports out, but **still write the
      *Rules* line, ending `· read, not imported`** (`Rules: app, ui, game · Options:
      no-trello · read, not imported`), so this sync and the next know which files to copy
@@ -199,6 +205,11 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      `decisions.md`, and say in the report that the project reads its rules by reference. A
      later sync that finds that answer recorded asks nothing. The same holds for the skill
      copies in Step 5.
+   - **On such a project, at every sync, a new rule reaches no session by being copied**: no file
+     here loads by itself. From the changelog entries it is behind, list the core rules that bind
+     daily work (in 4.2.0: a subagent names its model; three strikes; design for many;
+     §CHECKLISTS), and offer one line in `CLAUDE.md` for each, naming the section. The owner
+     picks. Say its size after, since the root file is what every session pays for.
    - **Which files the project loads.** Work out its kind from the repository (a Next.js
      app, a Node tool, a tool in another language — `python` for Python, and its shape,
      package or folder of scripts, from `conventions.md` or asked in the same question and
@@ -235,6 +246,12 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      `credit` with "the studio's own site", and ask nothing.
    - **Trello** — a `Trello board: <url or none>` line in `CLAUDE.md` (§TRELLO); a project
      with a board URL gets the option without a question.
+   - **Client** — only for a project that loads `rules/ui.md`. Say what the repository shows
+     (a client named in its documents, a brand that is not the studio's) and ask whether it is
+     built for a client. On a yes, say what changes at once (§CLIENT): the client's look is
+     the motif, and `client-review` runs before anything goes to them; ask where their
+     material is kept if it is in the repository and the repository is public. **The studio's
+     own site and its own records are not asked**: record `no-client`, and say so.
    - **Firebase, SQLite and AI** — only for a kind with application code; a repository
      without it is asked about Firebase only if it holds Firebase configuration, and never
      about SQLite or AI (as `new-project` asks). Say what the repository shows and ask:
@@ -246,7 +263,7 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      and the exception is offered for removal (Step 2).
 
    Record each answer on the `Options:` part: a chosen option by name, **a declined one as
-   `no-<name>`** (`Options: trello, credit, no-firebase, no-sqlite, no-ai`), so no later sync
+   `no-<name>`** (`Options: trello, credit, no-client, no-firebase, no-sqlite, no-ai`), so no later sync
    asks it again. **Every option goes there, Trello and the credit included** (`trello` or
    `no-trello`, `credit` or `no-credit`): item 1 copies what this part declares, so an option
    missing from it is never copied or updated. Those two also keep their details on their own
@@ -342,7 +359,9 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    `gates-python.yml`, copied to `.github/workflows/` with `cp` on the owner's yes, as for
    any workflow. Say what it needs first: `.nvmrc` and a committed lockfile for Node,
    `uv.lock` for Python. *If a workflow already runs some of the gates,* name the ones it
-   lacks and leave the file to the owner. A build that needs secrets is said, not solved
+   lacks and leave the file to the owner. **Compare its action pins with the template's too:**
+   where the template pins a newer release of an action the workflow uses, name both, and change
+   it on the owner's yes, as for any workflow. A build that needs secrets is said, not solved
    here: the template's comment says how.
 
    **o. Findings from newer rules: look and list, change no code.** A rule that asks for
@@ -355,11 +374,53 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
      middleware or host configuration setting them; an `images.remotePatterns` entry that is
      a wildcard over a shared service.
    - *Legal pages (§SECURITY).* A privacy policy, terms or cookie notice whose promises
-     (what is kept, for how long, how it is deleted) `data-model.md` does not record. Only
+     (what is kept, for how long, how it is deleted) `data-model.md`, or the document the
+     project's map names in its place, does not record. Only
      the comparison: whether the code keeps a promise is the project's own audit.
+   - *A layout pass (`rules/web.md` §TESTING).* A web project with no
+     `docs/audits/*-layout-pass.md`: its next client review, or the next release that changes a
+     page, runs `layout-pass`. The sync never runs it.
+   - *A revision with nothing fenced off (§SPECS).* On a client project, an open revision spec
+     with no *Untouched* list, or one with no starting commit.
 
    Only where the project loads the file the rule is in. Finding nothing is said in a line.
    Nothing here is fixed by the sync, and none of it stops the sync.
+
+   **p. The subagent models (§AGENTS).** *If `conventions.md` has no `Subagent models:`
+   line,* ask once, as `new-project` Step 1 does (the models your own Agent tool offers now,
+   as three tiers, the recommended set first), and write the line under the header of
+   `conventions.md` in the template's shape. *If the owner declines,* record it in
+   `decisions.md` and write no line: the hook then says nothing. Step 5's copier sets the
+   default from the line; a project that takes no copies runs it with `--subagent-default`.
+   *If the line is there and the setting disagrees,* the line wins. *If the project has a
+   subagent hook of its own* (a `PreToolUse` entry on `Agent` or `Task` that is not the
+   fleet's), say how the two differ and offer to retire it in the same change: left in place,
+   it refuses the reason the fleet's hook asks for. Its removal is the owner's yes.
+
+   **q. Run lists kept by hand (§CHECKLISTS): look and list, change nothing.** *If the project
+   tracks a process that repeats by hand* (a file per version, per character or per week, a
+   tracker inside `docs/STATUS.md`, `roadmap.md` or `issues.md`; not a single list that never
+   closes, such as the things only the owner can do), name it in the upgrade report, and
+   say the `checklist` skill can start **the next run** in the standard's shape. **Never
+   reshape a run in use**, and never build a template here. A project that keeps its runs in a
+   folder of its own keeps the folder: its path goes in `conventions.md`'s document map, on a
+   yes. A no is recorded in `decisions.md`, so the checkpoint does not propose it either.
+
+   **r. The skill index (§DOCS).** *If the project has skills of its own* (folders in
+   `.claude/skills/` that `copied.json` does not list) *and no `docs/skills.md`,* offer it.
+   On a yes: add `.claude/usage.log` to `.gitignore` (the use log writes nothing until it is
+   there), then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/skill-index.mjs" "<project root>"
+   --write`. *If the index is there and `.gitignore` lacks the line,* offer the line. Put the
+   flags the script prints in the report as they are, and say that `skill-audit` is how to act
+   on them: **a sync never audits a skill, fixes one or removes one.** *If its skills name
+   files in a sister repository,* write those roots on the index's *Also look in* line
+   (`../other-repo`), so the flag is kept for files that are really gone. *If the owner settles
+   a flag* (a `checkpoint` of the project's own, by decision), write it on the *Accepted* line,
+   `checkpoint: shadows a fleet skill`, so the count means something. *If the project keeps
+   its own `checkpoint`,* nothing there runs the script yet: offer one line in it that does,
+   `node .claude/fleet/scripts/skill-index.mjs . --write`. A project with only
+   fleet copies is offered nothing, but still gets the `.gitignore` line on a yes where it
+   has check (p)'s line, so its top-model calls are recorded.
 
    **A release that needs a new check adds it here**, as the next letter, and names it in its
    changelog entry's *What a project must change* list, so every later sync runs it and a
@@ -389,21 +450,36 @@ if `CLAUDE.md`'s *Deploys* line says local only** — with no remote, no cloud s
 open the repository, and the copies would be dead weight — **or if `decisions.md` records
 the owner declining the copies**: ask as Step 4 (a) says, and never copy them unasked.
 **Declining the skill copies is not declining the hooks.** A project that declined them,
-and is not local only, is still offered the two hooks on their own: the same commands with
-`--hooks-only` added, which copies and registers the hooks and nothing else (a hand copy of
-the shell-write guard from an older sync is brought up to date the same way). A no is
-recorded in `decisions.md` like any refusal.
+and is not local only, is still offered the hooks on their own: the same commands with
+`--hooks-only` added. That copies and registers the hooks (a hand copy of the shell-write guard
+from an older sync is brought up to date the same way), with the scripts a checkpoint of the
+project's own runs, for the skill index and the checklists. A no is recorded in `decisions.md`
+like any refusal.
+
+**One hook refused is not all of them refused.** For each hook `decisions.md` or
+`conventions.md` records a no to (a project with a relay reminder of its own, say), add
+`--without <hook>` (`--without after-compact`). `copied.json` remembers it, so no later sync
+brings it back, and the plugin's own copy of that reminder stays silent there. `--with <hook>`
+takes it again, on the owner's word.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/copy-skills-to-project.mjs" "<project root>" --check
 ```
 
-**The hook scripts are shown before they are copied.** They run unattended, on every shell
-command and after every compact, from a master copied off `main`. For each
-`.claude/fleet/scripts/` line `--check` lists as new or changed, show the owner the diff
-(`git diff --no-index --ignore-cr-at-eol <the project's copy> <the master's>`, or the master file whole when
-it is new) and say what the change does, before the run that writes it. A change nobody can
-explain is not copied; raise it as §SECURITY says.
+**The hook scripts are read, tried and explained before they are copied.** They run unattended,
+on every shell command and after every compact, from a master copied off `main`. For each
+`.claude/fleet/scripts/` line `--check` lists as new or changed:
+
+1. **read it whole**: the diff (`git diff --no-index --ignore-cr-at-eol <the project's copy>
+   <the master's>`), or the file when it is new;
+2. **try it on a copy** of the project in a scratch folder, with `--check` and then the real run;
+3. **tell the owner in a line each** what it does or what changes, when it runs, and what it can
+   refuse or write, **and offer the code**. Hundreds of lines in a question box are not a
+   review; a plain line and the offer are. Show the diff itself whenever they ask.
+
+**Say what happens to `.claude/settings.json` too**, from the lines `--check` prints under it: the
+registrations are what switch a hook on. A change you cannot explain is not copied; raise it as
+§SECURITY says.
 
 `--check` writes nothing and lists what would change: `~ changed` is the master's update,
 **`! edited` is a copy edited in this project since the last sync** (its hash in
@@ -416,19 +492,33 @@ skills are never on that list (`.claude/fleet/copied.json` records what the sync
 **An `= own` line** is a skill folder of the project's own under a fleet skill's name (its own
 `relay` or `checkpoint`): the script never overwrites it and copies the rest. Name it to the
 owner; keeping it is a granted divergence for `conventions.md`, and taking the fleet skill
-means the owner renames or retires theirs first.
-Otherwise run the same command without `--check`. It writes every skill but `new-project`, `machine-inventory` and `session-family` to `.claude/skills/` and the files
-they read to `.claude/fleet/`, and adds two hooks to `.claude/settings.json`, merged with
-whatever the file already holds: the §AGENTS shell-write hook
-(`.claude/fleet/scripts/block-shell-writes.mjs`) and the relay-after-compact hook
-(`.claude/fleet/scripts/after-compact.mjs`, `SessionStart` on `compact|resume`). On the
-owner's machine each skill then appears twice, as `/checkpoint` and `/fleet:checkpoint`, and
-the shell-write hook runs twice, once from the plugin; that is expected, and both behave the
-same. A project that keeps a stricter hook of its own (one refusing every `<<`) keeps it
-beside this one. The plugin's relay-after-compact hook stays silent where the project registers its
-own, so that instruction arrives once. A local-only project, skipped here, gets both hooks
-from the plugin. **A project with its own relay-after-compact hook** from before v3.9 can
-drop it now: offer that, never remove it unasked.
+means the owner renames or retires theirs first. **A kept skill does not get what the fleet's
+gained**, so say it in the upgrade report, a line each: what the changelog entries this project
+is behind added to that skill (in 4.2.0, `checkpoint` moves the open run's rows and keeps the
+skill index; `relay` reads those rows and carries a three-strikes count on). For each, the owner
+may take it into theirs or leave it; add only what they pick, and only there.
+
+Otherwise run the same command without `--check`. It writes the skills to `.claude/skills/`:
+all but `new-project`, `machine-inventory` and `session-family`, with `layout-pass` only where
+the *Rules* line declares `web` and `client-review` only where it declares `client` (so write
+that line first). The files and scripts they use go to `.claude/fleet/`, and the fleet's hooks
+are added to `.claude/settings.json`, merged with whatever the file already holds:
+
+- the §AGENTS shell-write guard (`block-shell-writes.mjs`);
+- relay after a compact or a resume (`after-compact.mjs`);
+- the §AGENTS subagent guard (`subagent-model.mjs`), silent until check (p)'s line exists,
+  with the default subagent model set from that line;
+- the use log (`use-log.mjs`), which writes nothing until `.gitignore` lists it (check (r)).
+
+On the owner's machine each skill then appears twice, as `/checkpoint` and
+`/fleet:checkpoint`, and the two guards run twice, once from the plugin; that is expected,
+and both copies answer the same. A project that keeps a stricter hook of its own (one refusing
+every `<<`) keeps it beside this one. The plugin's relay-after-compact hook and its use log
+stay silent where the project registers its own, so the instruction arrives once and a use is
+counted once. A hook of the project's own is never changed: where it shares a group with one of
+the fleet's, the fleet's moves out. A local-only project, skipped here, gets the hooks from the
+plugin. **A project with its own relay-after-compact hook** can drop it for the fleet's: offer
+that once, never remove it unasked, and on a no use `--without after-compact`.
 
 **Other agents.** Check the project root has `AGENTS.md` (read by Codex, Copilot and Cursor)
 and `GEMINI.md` (Gemini CLI), each holding the pointer from

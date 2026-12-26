@@ -33,8 +33,10 @@ docs/STATUS.md      the living project record — §DOCS
 Confirm `"paths": { "@/*": ["./src/*"] }` in `tsconfig.json`.
 
 **Mockups (§OWNER)** are static HTML, desktop and a 390px phone from the same markup, in a
-gitignored `public/_mockups/` that the dev server serves; a locked one moves to
-`docs/design/`, outside `public/`. **The architecture map (§SCALE)** follows the main flows
+gitignored `public/_mockups/` that the dev server serves; or a Design canvas, where the owner
+reviews on a phone or a round compares several options in every state. There, one component
+rendered at both widths counts as the same markup. A locked one moves to `docs/design/`
+(§OWNER says how), outside `public/`. **The architecture map (§SCALE)** follows the main flows
 as form → Server Action → adapter → store, and its depends-on columns can come from
 dependency-cruiser or madge.
 
@@ -170,8 +172,8 @@ the defaults.
   project's **signature component**, the one the product is remembered by. Each in all its
   states, at desktop and phone width. It may take several rounds; the owner approves each
   component
-- **Recorded.** The locked designs go in `docs/design/components.html` (committed, never
-  deployed), the components in `components.md` (§COMPONENTS), their values in `@theme`
+- **Recorded.** The locked designs go in `docs/design/components.html`, or
+  `docs/design/components/` for canvas rounds (§OWNER), committed and never deployed; the components in `components.md` (§COMPONENTS), their values in `@theme`
 - **Every project's kit is its own.** Never copied from another project, and no second
   component library added without asking
 - Features compose the kit; restyling a kit component for one page is a repo-wide change
@@ -201,6 +203,14 @@ GSAP where it is genuinely the better tool, with the reason in `decisions.md`.
   `~/.claude/machine.md` lists what is installed and the commands. Name in the report which
   engines were checked and which were not. A desktop browser at phone size is a layout
   check, not proof of how a phone renders the page
+- **A layout pass over the whole site** before a build goes to a client for review: every
+  public route at **360, 390, 820, 1024 and 1440px**, in each theme the site has. **Before a
+  release, the newest pass must cover the code that ships**: the pages changed since it are
+  swept, all of them where a shared piece changed (the shell, a token, a shared component), and
+  a release that changed no page needs none. Measured by script first, then looked at by eye. The
+  `layout-pass` skill has the script and the steps, and records what was checked, fixed, left
+  on purpose and not covered in `docs/audits/<date>-layout-pass.md`. A fix that restores an
+  approved design goes straight in; one that changes a look goes through a mockup (§OWNER)
 - No end-to-end suite by default. If a project needs one, that is a decision, recorded in
   `decisions.md`
 

@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/satluj-banner.svg" width="880" alt="fleet-standards v4.1.0 · Satluj">
+  <img src="docs/assets/satluj-banner.svg" width="880" alt="fleet-standards v4.2.0 · Satluj">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/standard-v4.1.0%20Satluj-1d5f86" alt="standard v4.1.0 Satluj">
-  <img src="https://img.shields.io/badge/skills-9-c3245e" alt="9 skills">
+  <img src="https://img.shields.io/badge/standard-v4.2.0%20Satluj-1d5f86" alt="standard v4.2.0 Satluj">
+  <img src="https://img.shields.io/badge/skills-13-c3245e" alt="13 skills">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e9772b" alt="MIT license"></a>
   <a href="https://tinkertogether.studio"><img src="https://img.shields.io/badge/built%20by-Tinker%20Together-8f5736" alt="Built by Tinker Together"></a>
 </p>
@@ -39,7 +39,7 @@ name (`§GIT`, `§MOTION`) wherever they live.
 
 | File | Covers | Loaded by |
 | --- | --- | --- |
-| `project-rules.md` (the core) | Precedence and kinds, project documents with current truth kept apart from history, asking via the question tool, git and branching, the owner's approval loop and Process X, spec files, other agents, scaling `CLAUDE.md`, security and secrets, testing | every repository |
+| `project-rules.md` (the core) | Precedence and kinds, project documents with current truth kept apart from history, asking via the question tool, git and branching, the owner's approval loop and Process X, spec files, checklists for a process that repeats, subagents and their models, other agents, scaling `CLAUDE.md`, security and secrets, testing | every repository |
 | `rules/app.md` | Building for growth, modules, naming, data adapters, entity lifecycles, shortcuts, packages, build discipline — in any language | anything with application code |
 | `rules/ui.md` | Design motifs, components, quality of life, interface patterns, motion | anything with a visual surface |
 | `rules/node.md` | TypeScript, state and validation, pnpm, Node version and environment checks | web projects and Node tools |
@@ -47,13 +47,13 @@ name (`§GIT`, `§MOTION`) wherever they live.
 | `rules/python.md` | uv, pyright, ruff, pytest; a package or a folder of scripts | Python tools |
 | `rules/game.md` | What a game in an engine reads differently | games |
 | `rules/non-application.md` | What a repository without application code does differently | those repositories |
-| `rules/options/` | Firebase, SQLite, Trello (imported when chosen); AI and the studio credit (read when needed); a family of local sessions (only when asked for) | projects that chose them |
+| `rules/options/` | Firebase, SQLite, Trello, work built for a client (imported when chosen); AI and the studio credit (read when needed); a family of local sessions (only when asked for) | projects that chose them |
 
-A web project loads the core, app, ui, node and web, about 67 KB; a Python tool loads the
-core, app and python, about 44 KB. A `Rules:` line in `CLAUDE.md` declares the set
+A web project loads the core, app, ui, node and web, about 74 KB; a Python tool loads the
+core, app and python, about 50 KB. A `Rules:` line in `CLAUDE.md` declares the set
 (`Rules: app, ui, node, web · Options: firebase, no-trello`).
 
-**Nine skills** — instructions your agent loads when a phrase triggers them:
+**Thirteen skills** — instructions your agent loads when a phrase triggers them:
 
 | Skill | Say | What happens |
 | --- | --- | --- |
@@ -66,6 +66,10 @@ core, app and python, about 44 KB. A `Rules:` line in `CLAUDE.md` declares the s
 | `propose-standard` | "propose a standard change" | Sends a fix or request back to this repo as a GitHub issue (a pull request if you ask) |
 | `machine-inventory` | "machine inventory", "I just installed ffmpeg" | Records what this machine has installed in `~/.claude/machine.md`, so projects prefer it before proposing a tool |
 | `session-family` | "set up a session family", "cross-session family" | Only when you ask: sets up several local sessions to work together, with one manager, a register, and rules for who may message, decide and edit what. Never offered |
+| `checklist` | "make a checklist", "what's left on the checklist", "close the checklist" | Tracks a process that repeats, one short file per run: what is left, what is built but unseen, what is done. A tick means seen working, and a row is moved, never deleted |
+| `skill-audit` | "skill audit", "which skills do we use" | Reports which of the project's own skills are used, load and fit, then fixes, merges or retires the ones you pick |
+| `layout-pass` | "layout pass", "sweep the site" | Web projects: measures every page at five widths, looks at each, and reports before it fixes |
+| `client-review` | "client review", "is this ready for the client" | Client projects: shows you what changed that they did not ask for and where every word came from, before anything reaches them. Drafts the email, never sends it |
 
 **Design motifs** — [`standards/motifs.md`](standards/motifs.md): 35 families of themes
 a project's interface can be designed around, in seven groups — Stationery, Classroom,
@@ -100,7 +104,8 @@ In any Claude Code session:
 
 The skills appear as `fleet:checkpoint`, `fleet:relay`, `fleet:new-project`,
 `fleet:design-motif`, `fleet:ai-setup`, `fleet:sync-standards`, `fleet:propose-standard`,
-`fleet:machine-inventory` and `fleet:session-family`.
+`fleet:machine-inventory`, `fleet:session-family`, `fleet:checklist`, `fleet:skill-audit`,
+`fleet:layout-pass` and `fleet:client-review`.
 To receive updates automatically, open `/plugin` → **Marketplaces** → `tanveerfb` →
 **Enable auto-update** (it is off by default). Otherwise run
 `/plugin marketplace update tanveerfb` now and then.
@@ -143,8 +148,8 @@ node fleet-standards/standards/scripts/install-skills.mjs
 
 | Installs | To | Read by |
 | --- | --- | --- |
-| The nine skills | `~/.agents/skills/` | Gemini CLI, GitHub Copilot, Cursor |
-| The nine skills | `~/.codex/skills/` | OpenAI Codex |
+| The skills | `~/.agents/skills/` | Gemini CLI, GitHub Copilot, Cursor |
+| The skills | `~/.codex/skills/` | OpenAI Codex |
 | The rules set, templates and scripts | `~/.agents/fleet/` | The skills, which look for the standard there |
 
 Restart your agent afterwards. To update: `git pull` in the clone and run the installer again
@@ -230,6 +235,12 @@ kickoff prompt for your agent.
   The plugin enforces it: a hook refuses inline Python or Node scripts and heredocs that
   write files (`§AGENTS`); `sync-standards` adds the same hook to each project for cloud
   sessions.
+- Subagents run on a model you chose for the project, not on whatever the session runs. You
+  are asked once; a call for the most capable model has to say why, and the checkpoint tells
+  you (`§AGENTS`).
+- Uses of a project's own skills are counted in `.claude/usage.log`, a local file git ignores,
+  and summed up in `docs/skills.md`. It holds names and dates, and nothing you typed. No line for
+  it in `.gitignore`, no log.
 
 ---
 
@@ -272,7 +283,7 @@ standards/                        the standard — also the `fleet` plugin
   project-rules.md                the core every repository loads
   rules/                          the files each kind loads: app, ui, node, web, python,
                                   game, non-application
-  rules/options/                  firebase, sqlite, trello, ai, credit
+  rules/options/                  firebase, sqlite, trello, client, ai, credit, family
   motifs.md                       the design motif catalogue
   motif-gallery.html              a sample tile for every motif family
   CHANGELOG.md                    version history, where each section lives, the v2 → v3 map
@@ -280,14 +291,20 @@ standards/                        the standard — also the `fleet` plugin
   templates/                      starting files for a project
   skills/                         checkpoint, relay, new-project, design-motif, ai-setup,
                                   sync-standards, propose-standard, machine-inventory,
-                                  session-family
+                                  session-family, checklist, skill-audit, layout-pass,
+                                  client-review
   process-x.md                    Process X: the whole-product audit, step by step
   hooks/hooks.json                update check: offers sync-standards when rules fall behind;
                                   relay after a compact or a resume; shell-write guard:
-                                  refuses inline scripts and file-writing heredocs (§AGENTS)
+                                  refuses inline scripts and file-writing heredocs; subagent
+                                  guard (§AGENTS); the use log
   scripts/check-rules-version.mjs the script behind the update check
   scripts/after-compact.mjs       the script behind relay-after-compact
   scripts/block-shell-writes.mjs  the script behind the shell-write guard
+  scripts/subagent-model.mjs, use-log.mjs, hook-lib.mjs  the subagent guard and the use log
+  scripts/skill-index.mjs, skill-shape.mjs  the skill index; does a skill load?
+  scripts/checklists.mjs          checks a project's checklists and writes their counts
+  scripts/layout-pass.js, page-words.js  run inside a page: its layout; its every string
   scripts/copy-skills-to-project.mjs  copies the skills into a project for cloud sessions
   scripts/install-skills.mjs      installer for non-Claude agents
   scripts/sync-rules.mjs          reports the rules version across a folder of projects
@@ -297,7 +314,9 @@ docs/maintainer.md                notes for maintaining this repo
 docs/claude-skills.md             the maintainer's other plugins, for reference
 docs/assets/                      the README banner and the script that draws it
 docs/STATUS.md, decisions.md      where the standard's own work is, and why it chose what it did
-tests/run.mjs                     repository checks; CI runs them on every push
+docs/checklists/                  the standard's own release checklist, one file per version
+tests/run.mjs                     repository checks; CI runs them on every push. New ones go in
+                                  tests/parts/
 .github/workflows/checks.yml      the CI
 LICENSE                           MIT
 ```
@@ -309,7 +328,7 @@ be loaded as instructions by anyone opening the repo in Claude Code.
 
 ## Versions
 
-Current: **v4.1.0** (2026-11-27), **Satluj**. See [`standards/CHANGELOG.md`](standards/CHANGELOG.md)
+Current: **v4.2.0** (2026-12-26), **Satluj**. See [`standards/CHANGELOG.md`](standards/CHANGELOG.md)
 for what changed and why: where each section lives now, what a project must change to move
 up, and the map from v2 section numbers to v3 names.
 

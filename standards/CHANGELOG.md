@@ -33,6 +33,109 @@ v2.0.0 used different numbers again (v2.0.0 §6 Styling = v2.3.0 §12, §7 Askin
 
 ---
 
+## 4.2.0 · Satluj — 2026-12-26
+
+Eleven proposals from projects on v4.1.0, six of them from one client revision that went
+wrong, and two systems for projects that have grown: checklists for a process that repeats,
+and a way to see which of a project's own skills are used. Additions, and one loosening
+(#52): no section renamed, nothing removed.
+
+### The rules
+
+- **§CHECKLISTS, new.** A process that repeats (a release, a content update, an art run) gets
+  one file per run under `docs/checklists/`, made from a template. A row is one line, its
+  heading is its state, its id comes last, and its detail lives in a notes file beside it. A
+  tick means seen working. Every project carries the rule; none has a checklist before a
+  process repeats, and a run that starts and ends in one session needs none.
+- **§AGENTS — every subagent names its model, and the main session judges which.** The owner is
+  asked once per project; the answer is a line in `conventions.md`, which also sets the default
+  a call without a model runs on. A top-model call or a fork says why (`TOP-OK:`), and the owner
+  is told. Nine auditors had once inherited a session's top model in one evening. Issue #54.
+- **§AGENTS — three strikes, then a new way.** A method that failed three times on the same
+  piece of work is dead, and the count is written where the work is tracked, so a compact does
+  not reset it. Issue #55.
+- **§OWNER — design for many.** Try it full before it is shown: about 50 items, 10 kinds, the
+  longest name. What grows gets a place that does not. Issue #56.
+- **§SPECS — a revision names what must not change**, and records the commit it starts from.
+  Issue #47.
+- **`rules/options/client.md` §CLIENT, a new option.** On a project built for a client, their
+  material is the specification, their brand is the motif, their words stay where they put them,
+  and a visual change has two locks: the owner's, then theirs. Issue #46.
+- **`rules/ui.md` §DESIGN — a note on feel reopens the lock.** Visual work pauses until the owner
+  has ruled on every element the note could reach. Issue #50.
+- **`rules/web.md` §TESTING — a layout pass over the whole site**, at five widths, before a
+  client review. Before a release, the newest pass must cover the code that ships: only pages
+  changed since are swept, and a release that changed none needs nothing. Issue #53.
+- **§OWNER — loosened: a Design canvas's source is a locked mockup's record**, with a picture of
+  each locked artboard beside it. Issue #52.
+
+### Four new skills
+
+- **`checklist`** starts a run from its template, closes one with nothing left open and nothing
+  lost, and brings a hand-kept list into shape between runs.
+- **`skill-audit`** reports a verdict for each of a project's own skills, and fixes, merges or
+  retires only what the owner picks.
+- **`layout-pass`** sweeps every public page by script, then by eye. Copied only where `web` is
+  loaded.
+- **`client-review`** puts the client's reference beside the build, lists what changed that they
+  did not ask for, finds the source of every word, and holds the preview until the owner has
+  ruled. It drafts the email and never sends it. Copied only with the `client` option. Issues
+  #48, #49, #51.
+
+### `checkpoint`, `relay` and `sync-standards`
+
+- **The checkpoint asks in one box of four at most**, *what next* always last. A box comes before
+  it only when client pages or changes outside a spec's list need a ruling. What does not fit is
+  written down for the next relay.
+- **The checkpoint** moves the open run's rows, keeps the skill index, compares an open revision
+  with its spec, and says whether a layout pass is owed. **Relay** reads the open rows and
+  carries a three-strikes count on.
+- **`sync-standards`** gains checks p (subagent models), q (run lists kept by hand) and r (the
+  skill index); c asks about a client; n compares a workflow's action pins with the template's;
+  o looks for a missing layout pass and a revision with nothing fenced off.
+- **A project's own hooks are never changed by a sync.** One that shared a group with the fleet's
+  had been widened with it. **One refused hook stays refused** (`--without <hook>`), `--check`
+  says each registration it would change, and hook scripts are read, tried on a copy and told to
+  the owner in a line each, with the code on offer, in place of hundreds of lines.
+- A project that keeps its own `checkpoint` or `relay` is told what the fleet's gained, and gets
+  the scripts they run.
+
+- **A project that reads its rules without importing them** is offered a line in `CLAUDE.md` for
+  each new core rule: a copied file nobody loads changes nothing.
+
+Real syncs of four repositories by three projects' own sessions found thirty-six faults before the
+release (`docs/audits/2026-12-26-pilot-4.2.md`), all fixed. The client rules have not run on a
+client's project yet.
+
+**A project that refuses the relay-after-compact hook** still hears it from an older plugin: update
+the plugin first (`claude plugin marketplace update tanveerfb`, then `/reload-plugins`).
+
+### Hooks and scripts
+
+- **A subagent guard** (`subagent-model.mjs`) refuses a top-model call, a model the project does not
+  name, a fork, or the Plan helper with no model, unless the call says why. It says nothing in a project with no `Subagent models:`
+  line.
+- **A use log** (`use-log.mjs`) counts uses of skills, and what each subagent really ran on, in
+  `.claude/usage.log`. It writes nothing until the project's `.gitignore` lists that file, and
+  keeps nothing from the conversation but a top-model call's stated reason.
+- `skill-index.mjs`, `checklists.mjs`, `layout-pass.js`, `page-words.js`: what the new skills run.
+- **The CI templates** pin `setup-node` v7.2.0 and `setup-uv` v10.4.2.
+
+### What a project must change
+
+Say "sync standards"; it does or offers each of these.
+
+| A project already on the standard | Check |
+| --- | --- |
+| Answers the subagent model question once; gets the line, the default and the hook. A subagent hook of its own is offered for removal | p |
+| With a visual surface: is asked once whether it is built for a client | c |
+| With skills of its own: is offered the skill index, and `.claude/usage.log` in `.gitignore` | r |
+| With a run list kept by hand: is told its next run can start in the new shape. The one in use is left alone | q |
+| A web project: runs a layout pass before its next client review, or its next release that changes a page | o |
+| A client project with an open revision spec: gets an *Untouched* list and a starting commit | o |
+
+---
+
 ## 4.1.0 · Satluj — 2026-11-27
 
 Nine proposals from the fortnight after v4.0.0, most from an independent audit of the

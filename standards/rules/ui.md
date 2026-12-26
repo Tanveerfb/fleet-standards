@@ -27,6 +27,12 @@ motion. The catalogue, and how each motif is used, is
 - **Record it** in `design-system.md` (the block is in `motifs.md`) and the
   choice in `decisions.md`. From then on it is a standing rule: new interface
   work fits the motif, and anything that does not is the owner's call
+- **A note on feel reopens the lock.** When the owner, or a client through them, comments on
+  the feel of a locked design ("too tech", "the original was fine", "too busy"), visual work
+  pauses. List every element the note could reach (fonts, motif pieces, decoration, colour,
+  motion); the owner rules on each before anything else is built, and the rulings go in
+  `decisions.md`, which ends the pause. A note on feel is never filed as "not acted on yet".
+  With nobody to answer, visual work stops and the list goes to *Blocked on* (§ASK)
 - **Restraint.** The motif lives in signature places; forms, tables and body
   text stay plainly readable
 - **Starter kits and full motif specs** are produced on request — proposals,
@@ -115,7 +121,8 @@ than stacking them on the page. It keeps the primary task legible and scales as
 the page grows.
 
 Use for: filters and advanced search, create and edit forms, detail from a list,
-settings, bulk actions, confirmations.
+settings, bulk actions, confirmations. A filter or sort whose options can grow starts here,
+even while there are only three (§OWNER, *Design for many*).
 
 Do not use for: the page's primary task, anything repeated many times in a row,
 or content that must be read alongside what is behind it — those want a panel or

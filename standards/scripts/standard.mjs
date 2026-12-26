@@ -1,8 +1,8 @@
 // What the standard is made of, read the same way by every script that needs it: the files the
 // skills read beside them, and the one version line. Used by copy-skills-to-project.mjs,
 // install-skills.mjs, check-rules-version.mjs and sync-rules.mjs; tested in tests/run.mjs.
-// The two hook scripts copied into projects (block-shell-writes.mjs, after-compact.mjs) import
-// nothing, so a project's copy stands alone.
+// The hook scripts copied into projects import nothing from here, so a project's copy stands
+// alone: what they share is hook-lib.mjs, copied beside them.
 
 /** The files and folders under standards/ that the skills read, copied beside them. */
 export const REFERENCE = [

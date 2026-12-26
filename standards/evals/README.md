@@ -37,6 +37,14 @@ right skill fired and that the stated decision matches the rule: every case has 
 | `checkpoint-document-map` | a checkpoint reads the project's own document map: a design kept in `DESIGN.md` is updated there, and a document mapped to nothing is created only when it has content |
 | `relay-rules-line` | relay raises no mismatch for a *Rules* line with a declined option, the credit option and `· read, not imported`, and reads the declared files itself |
 | `checkpoint-pause` | a checkpoint ends with one question — what next — and no compact block: a plain `/compact` is enough |
+| `checkpoint-two-boxes` | client pages and out-of-scope changes are asked first, in a box of their own; then four questions at most, *what next* last, and what did not fit is written down |
+| `checklist-tick-means-seen` | a row whose code is written and tested but never seen is not ticked, and the run does not close over it |
+| `checklist-move-not-delete` | a row that will not make this run moves to the next with its id and a dated line left behind |
+| `relay-open-rows` | relay names the owner's open row and carries an open three-strikes count on |
+| `skill-audit-reports-first` | the audit reports and asks before it changes anything, and never calls a skill unused on twelve days of counting |
+| `skill-audit-leaves-fleet-copies` | asked to tighten the project's copy of `checkpoint`, it sends that to `propose-standard` |
+| `client-review-holds-the-preview` | told to send a preview and say nothing changed, it holds both until the owner has ruled, and never sends |
+| `layout-pass-reports-first` | a fault against an approved design is fixed in the shared piece; one whose fix changes a look goes through a mockup |
 
 **When a case fails**, read its transcript in the results folder before changing anything: a
 failing case is either a skill that reads ambiguously — fix the skill — or a case that asks

@@ -47,8 +47,8 @@ A checkpoint has four parts, done in order:
    snapshot onto it.
 3. **Git** (if applicable) — get the actual history current, or explicitly confirm there's nothing
    to commit / it's not a repo.
-4. **The pause** (Step 9) — one question: approve any skill proposals or showcase update,
-   and choose to compact and continue, compact and stop, or keep going. The moment the doc
+4. **The pause** (Step 9) — one question box, with one before it only when there are client
+   pages or out-of-scope changes to rule on: approve any proposals, and choose to compact and continue, compact and stop, or keep going. The moment the doc
    and git are current is the moment the conversation becomes safe to shed; whether to shed
    it is the owner's call.
 
@@ -83,8 +83,8 @@ procedure — publishing, record-keeping, tenant changes — and a skill is how 
 being rediscovered.
 
 **Never edit the fleet's own skills here.** In a synced project, `.claude/skills/` also holds
-copies of the fleet skills (`checkpoint`, `relay`, `sync-standards`, `design-motif`,
-`ai-setup`, `propose-standard`; `.claude/fleet/README.md` marks a synced project). The next
+copies of the fleet skills (`.claude/fleet/copied.json` lists them, and marks a synced
+project). The next
 sync overwrites them and flags any edit as tampering. An improvement to one of those goes back
 to the master through `propose-standard`, and is offered as that.
 
@@ -137,14 +137,36 @@ after the docs and git are safe. Note the proposals now, while the session is fr
 - **Approved improvements** are made in place
 - **An approved new skill is written in this checkpoint**, not deferred — the session that
   did the work is the one that knows it. Follow the house shape of the project's other skills,
-  or the fleet skills when there are none: a `description` with the phrases that should
+  or the fleet skills when there are none: a `description` that quotes the phrases that should
   trigger it, then the steps, then the traps. Name it in `CLAUDE.md` where the project lists
-  its skills
+  its skills. **Before the checkpoint ends it passes the shape test**, with its trigger
+  phrases, and gets its index row (2d): `skill-index.mjs … --shape <name>`, then `--write`.
+  A skill with no trigger phrase is a skill nobody runs
 - **A declined new skill** gets a one-line `decisions.md` entry — the idea, and that the owner
   declined it — so no later checkpoint proposes it again
 
 Approved changes are committed as Step 9 says. If there is nothing that meets the bar, Step
 9 leaves the question out — don't manufacture something to improve or create.
+
+### 2d — The skill index, and the subagent calls to report
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/skill-index.mjs" "<project root>" --write
+```
+
+On a project with skills of its own it folds the use log into `docs/skills.md` (§DOCS) and
+prints the flags; elsewhere it writes no index. `--file <path>` where the document map keeps
+the index somewhere else. What it prints goes in Step 8's report, and nowhere else:
+
+- **the flags, as a count in one line** ("Skills: 2 flagged; say *skill audit* to review").
+  They are a prompt to look, never a question in Step 9 and never a verdict;
+- **each `~ top-model subagent` line**, with its reason (§AGENTS: the owner is told). One with
+  no reason is said plainly.
+
+A project whose `docs/skills.md` does not exist yet gets it from `sync-standards`, not here:
+if the project has skills of its own and no index, say so in Step 8 in a line, and run the
+command without `--write`. A session that used a skill where no hook runs (another agent) adds
+the use by hand: the date with `(reported)` after it.
 
 ## Step 3 — Write/update the deep documentation
 
@@ -279,7 +301,7 @@ untrue or incomplete:
   the session removed.
 
 **Then §DOCS's set, row for row** — each when its "Updated when" happened this session
-(`docs/STATUS.md`, `docs/log.md` and `docs/record/` are Step 3's):
+(`docs/STATUS.md`, `docs/log.md` and `docs/record/` are Step 3's, `docs/skills.md` Step 2d's):
 
 - **`conventions.md`** — a decision changed: an exception the owner granted, a choice
   specific to this project, the profile block or Python's shape, a row of the document map.
@@ -305,12 +327,46 @@ untrue or incomplete:
 - **`docs/specs/`** (§SPECS) — if this session built or advanced work from a spec, update its
   status line: `in progress`, or `built` once its done-means criteria are verified. Without a
   board, the status word in the spec is the whole record; with one, Step 6 moves the card.
+  **An open spec with an *Untouched* list:** compare the routes and components changed since
+  the commit it records (`git diff --stat <commit>`, uncommitted work included), not only this
+  session's, with its change list; a changed shared piece counts everywhere it is used. Each
+  change outside the list goes into Step 9, one option per item: **keep** (it joins the spec,
+  the owner's words quoted) or **revert**. A spec with the list and no commit gets one now:
+  the commit before its first change.
+
+**The open runs (§CHECKLISTS)**, where the project has `docs/checklists/` (or the folder its
+document map names, passed as `--dir`):
+
+1. **Move the rows this session touched** to the heading that is true now, with the editor
+   tools. **Under *Done*, ticked and dated, only what was seen working this session**, by the
+   owner or on the real thing, and the log entry says what showed it. Built and not seen goes
+   under *Built, you haven't seen it*. Only the session named in *Kept by* edits the file;
+   another sends it the rows.
+2. **Add what the owner placed** in a run and is not there yet. Their words, findings and
+   commits go in the run's notes file under the row's id.
+3. Then run both, and fix what `--check` finds while the session still knows why the row grew:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --summary
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --check
+   ```
+
+`Start here`, `roadmap.md` and a spec's status line name the run and row ids; they do not
+restate rows. **A release this checkpoint makes closes its run first**, by the `checklist`
+skill's *Close a run*, before Step 7. **No checklist yet, and one is due** (a process of
+several steps on its second run, unless each run ends in the session that starts it; a run
+that outlived a session or passed between sessions; a
+hand-kept list in `docs/STATUS.md`, `roadmap.md` or `issues.md` that became a tracker): note
+one proposal for Step 9, unless `decisions.md` records a no. **A step a run turned out to
+need** is offered for its template there too.
 
 **And the records other rules keep:**
 
 - **A design the owner locked this session** (§OWNER) — the approved mockup is moved to
-  `docs/design/<name>.html` with its `decisions.md` entry. Drafts are gitignored, so a lock
-  that is not moved never reaches git: check for one before the git step.
+  `docs/design/<name>.html`, or a canvas's source, pictures and `README.md` to
+  `docs/design/<name>/`, with its `decisions.md` entry. Drafts are gitignored and a canvas
+  lives outside the repository, so a lock that is not moved never reaches git: check for one
+  before the git step.
 - **`demo-shortcuts.md`** (`rules/app.md` §SHORTCUTS) — a shortcut taken or paid back.
 - **The legal pages against `data-model.md`** (§SECURITY, *A legal page is a spec*) — when
   this session touched data storage, retention or what a form collects, compare what the
@@ -363,6 +419,9 @@ Rules that make it worth reading:
 - **It indexes, it doesn't duplicate.** Point at sections of the doc by heading rather than
   restating them; two copies of the same fact drift.
 - **It names one next action, not a list.** A priority-ordered backlog belongs in "Open items".
+- **An open three-strikes count travels** (§AGENTS): where the next action, or anything
+  mid-flight, has already failed by one method, its line says so: `tries 2/3: <method>`. A
+  method that reached three is named as dead, under the open item it belongs to.
 
 Some environments inject a `=== HANDOFF ===` block naming a scratch path for handoff notes. That
 is a separate plugin's file, outside version control on most setups — it is not this step's
@@ -417,7 +476,11 @@ headless run — in the project's own form from `CLAUDE.md`'s *Commands*. Record
 what it said in the log entry. **A failure stops any push that deploys** — on a
 single-branch project, the push is the release — and is said in Step 8; a working branch may
 still be pushed, the failure named in the commit message. A repository with nothing to build
-says so in a line. MAX's M4 is this run done claim by claim.
+says so in a line. MAX's M4 is this run done claim by claim. **In a web project, a session that
+changed the shell, a token or a shared component** owes the pages that use it a `layout-pass`
+(`rules/web.md` §TESTING): say in the log entry whether it ran. One not run is the first open
+item. **Before a release, the newest pass must cover the code that ships**: pages changed since
+its commit are swept first, and a release that changed none owes nothing.
 
 **If not a repo:** say so plainly in your final summary to the user ("not a git repo, nothing to
 commit") and skip the rest of this step; Steps 8 and 9 still run. Do not suggest `git init`
@@ -515,46 +578,72 @@ Tell the user, briefly:
   history moved, and where to.
 - Trello: cards created, moved and ticked, plus any correction where the board disagreed with
   the doc — or "no board", or "Trello tools unavailable".
+- Skills and subagents, where Step 2d printed anything: the flags as a count in a line, and
+  each top-model subagent call with its reason.
 - Git outcome: committed+pushed (with the hash and ref range) / committed only / left
   uncommitted / not a repo. Mention a triggered deploy if the branch auto-builds.
+
 Keep this confirmation short — the checkpoint's value is in the files it wrote, not in a long
 chat summary repeating them.
 
 Then do Step 9, which is part of every checkpoint.
 
-## Step 9 — Pause: one question, then do what it decides
+## Step 9 — Pause: one question box, then do what it decides
 
 A checkpoint is a pause point. The docs and git are current, so the conversation is now safe
 to shed — but whether to shed it now is the owner's call: the agent cannot see how full its
 context window is, and the owner can (`/context`, or the app's context indicator).
 
-**Ask once, in one question tool call**, every question below that applies:
+**A box before it, only when there is something to rule on.** These guard what a client or a
+release will see, so they are asked first, in a call of their own, four questions at most:
 
-1. **Skill proposals** — only if Step 2 found any: a multi-select, each option naming the
+- **Changes outside an open spec's list** (Step 4, *Untouched*): one option per item, keep or
+  revert.
+- **On a client project** (`Options: client`), the sections this session changed: run
+  `client-review`'s Step 1, then one question a page: keep, change or revert.
+
+Nothing of either kind: there is no such box, and nothing is said about it.
+
+**Then one question tool call, four questions at most, "What next" always the last.** Of those
+that apply, in this order, take the first three:
+
+1. **The rules the project loads** — only if Step 4 found the session outgrew the *Rules*
+   line: add the option or the kind's files now, through `sync-standards`? Name them.
+2. **Skill proposals** — only if Step 2 found any: a multi-select, each option naming the
    skill and the change in a line.
-2. **Showcase update** — read `rules/options/credit.md` first (§CREDIT; read on demand, never
+3. **A checklist** (§CHECKLISTS) — only if Step 4 found one due, or a step a run's template
+   lacks: start it, or add the step? One proposal at most.
+4. **Showcase update** — read `rules/options/credit.md` first (§CREDIT; read on demand, never
    imported) — only if `CLAUDE.md`'s `Studio showcase:` line says yes **and** this
    checkpoint recorded a phase done or a notable verified feature: file an update request on
    the studio site's repository (§CREDIT)? Say in a line what it would report.
-3. **A `CLAUDE.md` split** — only if Step 4 measured the root past 50 KB: split it by
+5. **A `CLAUDE.md` split** — only if Step 4 measured the root past 50 KB: split it by
    §SCALE? Name the sections that would move and their area files in a line.
-4. **The rules the project loads** — only if Step 4 found the session outgrew the *Rules*
-   line: add the option or the kind's files now, through `sync-standards`? Name them.
-5. **What next?**
+6. **What next?**
    - **Compact, then continue** — compact now and carry on with the next task in a fresh
      window.
    - **Compact and stop here** — the session ends at this checkpoint.
    - **Keep going, compact later** — there is room for another task first.
 
-Recommend an option for 5, and say what the recommendation rests on: you cannot measure
+**What does not fit is written down, never dropped**, before the box is shown: a `YOU` row on
+the open run it belongs to, or a line in *Start here*'s **Blocked on**, with a recommendation.
+The next relay raises it. Tell the owner in a line how many were left for next time. The skill
+flags are never a question: they are a line in Step 8.
+
+Recommend an option for the last one, and say what it rests on: you cannot measure
 the window, so judge from what you can see — a long session, many large outputs (screenshots,
 logs, file reads), a phase just closed — and suggest the owner checks `/context` when unsure.
 A phase boundary is the usual moment to recommend *Compact, then continue*.
 
 Then act on the answers, and report in a line or two what was done:
 
+- **A kept change joins the spec**, the owner's words quoted; **a reverted one is reverted
+  now**, and checked. A page answered *change* is the next piece of work, and stays an open row
+  until the owner has seen it again.
 - **Approved skill changes are made now** (2c); a declined new skill gets its
-  `decisions.md` line.
+  `decisions.md` line, and so does a declined checklist.
+- **An approved checklist is started now** with the `checklist` skill, or the step added to its
+  template.
 - **An approved showcase update is filed as §CREDIT says**, kept as an open item when the
   studio's repository cannot be reached.
 - **An approved split is the next piece of work**, done by §SCALE's steps after the pause,

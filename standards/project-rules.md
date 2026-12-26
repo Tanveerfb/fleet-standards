@@ -1,6 +1,6 @@
 # Project Rules & Code Style
 **Author:** Tanveer (tanveerfb)
-**Version:** 4.1.0
+**Version:** 4.2.0
 **Applies to:** All projects. This file is the core, which every repository loads; the files
 under `rules/` are loaded only where they apply (§SCOPE).
 **Master copy:** `standards/project-rules.md` and `standards/rules/` in
@@ -50,6 +50,7 @@ core. The rest are loaded only where they apply:
 | `rules/game.md` | The game-engine stack | Games |
 | `rules/non-application.md` | What a repository without application code does differently | Those repositories |
 | `rules/options/trello.md`, `firebase.md`, `sqlite.md` | Things a project opts into at setup | Projects that chose them |
+| `rules/options/client.md` | Work built for a client: their material, their words, their yes | Projects built for a client |
 | `rules/options/ai.md` | AI and model features | Read on demand by projects that chose it |
 | `rules/options/credit.md` | The studio credit and showcase | Read on demand, by the skills that reach its steps |
 | `rules/options/family.md` | A family of local sessions that message each other | Projects whose owner asked for one; never asked at setup |
@@ -72,8 +73,8 @@ line beside *Deploys* that `sync-standards` reads:
 files declared. A section that divides between files keeps its name in each.
 
 **The options are asked about once.** `new-project` and `sync-standards` ask about each —
-the studio credit, a Trello board, Firebase or SQLite, AI — and record the answer, so a project that
-never opted in has still been asked. A family of sessions is the exception: it is added only
+the studio credit, a Trello board, Firebase or SQLite, AI, whether it is built for a client —
+and record the answer, so a project that never opted in has still been asked. A family of sessions is the exception: it is added only
 when the owner asks for one, and no skill offers it.
 
 **Two options are read, not imported.** `rules/options/ai.md`: `CLAUDE.md` and
@@ -110,6 +111,8 @@ when it is updated.
 | `roadmap.md` | Phases. Slow moving | A phase changes |
 | `docs/architecture.md` | The map: modules, what each owns and depends on, data flow, where to find things (§SCALE) | A module is added, moved or removed |
 | `docs/specs/<feature>.md` | A feature or upgrade planned before it is built (§SPECS) | Written when planned; status kept current until built |
+| `docs/checklists/` | One file per run of a process that repeats (§CHECKLISTS) | Every session that moves a row |
+| `docs/skills.md` | The skill index: the project's own skills, what sets each off, when it last ran | Every checkpoint, by script, where the project has skills of its own |
 
 **Every file answers "who updates this and when", or it gets deleted.** An
 unmaintained document is not neutral — it is a confidently wrong instruction.
@@ -170,6 +173,16 @@ issues is the churn, status is the current position.
 - **Never present a problem without a direction out of it.** Every issue comes
   with at least one proposed fix, its trade-off, and a recommendation. A list of
   problems with no proposed solutions is not a useful report
+- **Three strikes, then a new way.** When the same method has failed three times on the same
+  piece of work, the method is dead: never a fourth try, unless the owner asks for that try. A
+  try is the same approach run again, small changes included (another seed, a reworded prompt,
+  one more patch on the same line, the same command with another flag). The next step is one of
+  four: a different method, the piece started over from scratch, the piece dropped, or the
+  question taken to the owner with what was tried (§ASK). Look in the project's records for a
+  method that already worked before inventing one, and say in a line how the new one differs.
+  **The count and the method are written where the work is tracked** (its checklist row, the
+  spec, the issue, `docs/STATUS.md`: `tries 2/3: <method>`), so a compact, a new session or a
+  handoff does not reset it, and a dead method is recorded so it is not retried later
 - Use the question tool for decisions that are the owner's to make (§ASK)
 - Do not create pages or routes absent from the project's documentation.
   Propose them
@@ -208,6 +221,18 @@ issues is the churn, status is the current position.
   suggest from its list; only then search. A cloud session has no such file and assumes
   nothing about the owner's machine. A project that needs a tool records it in its own
   `environment.md`, so a machine without it finds out at setup
+- **Every subagent names its model, and the main session judges which.** A subagent with no
+  model of its own inherits the session's, so a session on the most capable model pays for it
+  on every lookup. The owner is asked once per project, and the answer is one line in
+  `conventions.md`: `Subagent models: small <name> · default <name> · top <name>`. The default
+  does the coding, the audits and anything complex or that reads images; the small one does
+  research, searches and small jobs. **The top model is for a job that demands it, never a
+  default:** the call's description starts `TOP-OK: <why>`, and the owner is told. A fork
+  runs on the session's own model, so it counts as one. A large batch is cut by the session
+  first, so a subagent sees only what survived. The default is also set in
+  `.claude/settings.json`, which catches a call that names nothing, and a hook
+  (`scripts/subagent-model.mjs`) refuses a top-model call, a model the line does not name, or a
+  fork with no reason; what they miss is still forbidden
 
 ---
 
@@ -324,11 +349,25 @@ does not restate them.
   HTML in a web project (`rules/web.md`), engine screenshots in a game (`rules/game.md`),
   rendered files for fixed-size media (`rules/non-application.md`). Animation is decided
   here (`rules/ui.md` §MOTION)
-- **A locked design is recorded.** The approved mockup moves to `docs/design/<name>.html` —
-  committed, and outside anything deployed — with a dated `decisions.md`
-  entry naming it. Building follows the locked mockup; changing a locked design takes a new
-  mockup round
+- **A locked design is recorded.** The approved mockup moves to `docs/design/` — committed,
+  and outside anything deployed — with a dated `decisions.md` entry naming it: one static page
+  as `docs/design/<name>.html`, or, for a mockup made on a Design canvas, the canvas's source
+  files in `docs/design/<name>/` with one picture per locked artboard (the source renders only
+  in the canvas) and a `README.md` naming what was picked, per component where a round offered
+  options, and linking the live canvas. Building follows the locked mockup; changing a locked
+  design takes a new mockup round
 - **Mobile is first-class** — it must work properly on a phone, not merely not break
+- **Design for many.** Before anything is shown or built, ask: will this still look good, and
+  still work, with a lot in it? Try it full: about 50 items, 10 or more kinds, the longest
+  name, a very large number, on a phone too. It goes for everything, not only screens: a data
+  shape, a query, a tool, a document
+  - **A mockup shows it full,** and says what is filler
+  - **What grows gets a place that does not.** A long list scrolls, or pages, in its own box
+    and keeps its place; choices that can pass about five are one control that opens a panel,
+    not a row of pills or tabs
+  - **Nothing is hard-coded to today's handful** where a new item should show by itself
+  - **The limit:** only where it can plausibly grow. A general mechanism for one fixed case is
+    still needless complexity
 - **Consistency, modularisation, QoL — on everything touched**, without being asked, not only
   on work with a spec. **A second version is the same job done twice**, whatever its size or
   name: a smaller copy on another screen counts. Three checks, before building and again
@@ -380,6 +419,11 @@ Skip a spec when the work does not need one.
 - **Decided versus open** — the owner's confirmed choices, each with a one-line reason, kept
   apart from open questions. Never write a guess in the voice of a decision
 - **What it touches** — the areas, files and data it changes
+- **Untouched** — for a revision or an update to an existing design: the pages, sections and
+  components nearest the work that must not change. **Everything off the change list is
+  untouched by default**; the list names what is easy to touch by mistake. A change to a
+  shared piece names every other place that uses it, and those are asked about first. The
+  owner confirms the list before work starts, and the spec records the commit it starts from
 - **One of each** — what already does this job, which shared piece it uses or becomes, and
   which sister places change with it. An update plan of several pieces answers it for the
   whole update
@@ -403,6 +447,31 @@ checkpoint keeps both current.
 
 ---
 
+## §CHECKLISTS — Processes that repeat
+
+**A process gets a checklist once it repeats**: a release, a content update, a client
+revision, an art run. When a process of several steps is on its second run, or one run
+outlives a session or passes between sessions, its state lives in a run file. Not before, and
+not for a run that starts and ends in one session: its skill is enough.
+
+- **One template per process, one file per run**, under `docs/checklists/<process>/`. The
+  template is the order and the checks, never ticked. A skill holds the detail
+- **A row is one short line, and its heading is its state**: left to do, built but not seen,
+  held, done, moved or dropped. It ends with an id. **A tick means seen working (§TESTING)**
+- **The file is the list, not the detail.** The owner's words, findings and commits go in the
+  notes file beside it. `docs/STATUS.md`, the roadmap and commits point at ids and never
+  restate a row
+- **Something new joins the run the turn the owner places it.** What does not fit moves to the
+  next run's file, which may exist early. **A row moves or is dropped with its date; it is
+  never deleted**
+- **A run closes when its goal ships**: every row done, moved or dropped, compared with the
+  release notes where there are any
+
+`relay` reads the open rows, `checkpoint` moves them and runs the check, and the `checklist`
+skill starts, closes and templates a run.
+
+---
+
 ## §TOOLS — Other coding agents
 
 This standard is written for Claude Code and binds every agent equally — Codex, GitHub
@@ -420,7 +489,9 @@ Copilot, Cursor, Gemini CLI or any other.
 | --- | --- |
 | The question tool (§ASK) | The agent's own ask-the-user tool; otherwise a short question with numbered options, recommended first |
 | Claude's built-in browser, Claude in Chrome (`rules/web.md` §TESTING) | The agent's own browser control; Playwright stays the last resort |
+| A Design canvas or an Artifact (§OWNER, the `client-review` page) | A static page outside anything deployed; the locked record is then one HTML file |
 | Context7, Trello and GitHub MCP tools | The same MCP servers configured in that agent, or `gh`; with none, say so |
+| A subagent's model and the `TOP-OK:` reason (§AGENTS) | The agent's own per-subagent model setting; with none, say so and keep large batches out of subagents |
 | `fleet` plugin, `${CLAUDE_PLUGIN_ROOT}` | `~/.agents/fleet/`, installed by `install-skills.mjs` |
 
 Where an agent has no equivalent at all, it says so rather than quietly skipping the rule.

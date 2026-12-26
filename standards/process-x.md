@@ -34,7 +34,8 @@ and waits.
    build the fixes reads with its own assumptions. Where the owner has an auditor of their
    own (on their PC, the `fable-audit` skill, which runs a model through the API on the
    files it is given), offer it: say what it would read, estimate the cost, and run it only
-   on the owner's go. Give it the files and what they are for, never an earlier audit. Its
+   on the owner's go. An auditor run as a subagent names its model (§AGENTS). Give it the
+   files and what they are for, never an earlier audit. Its
    findings are checked against the code before they go on the list, and merged with the
    session's own. Where there is none (a cloud session, another machine), the session
    audits alone, as before.
