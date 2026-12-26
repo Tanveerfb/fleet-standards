@@ -26,7 +26,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/checklists.mjs" "<project root>" --check
 # Update 1.0.0
 
 **Open** since 25 Dec 2026 · closes when 1.0.0 is released · next: 1.1.0.md
-**Kept by:** kits · **Template:** [_template.md](_template.md) · **Detail:** 1.0.0-notes.md
+**Kept by:** kits · **Template:** _template.md · **Detail:** 1.0.0-notes.md
 <!-- summary: written by the script -->
 Left 2 · yours 1 · built, not seen 1 · held 1 · done 1
 <!-- /summary -->
