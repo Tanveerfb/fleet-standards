@@ -488,7 +488,7 @@ Copilot, Cursor, Gemini CLI or any other.
 | --- | --- |
 | The question tool (§ASK) | The agent's own ask-the-user tool; otherwise a short question with numbered options, recommended first |
 | Claude's built-in browser, Claude in Chrome (`rules/web.md` §TESTING) | The agent's own browser control; Playwright stays the last resort |
-| A Design canvas or an Artifact (§OWNER) | A static page outside anything deployed; the locked record is then one HTML file |
+| A Design canvas or an Artifact (§OWNER, the `client-review` page) | A static page outside anything deployed; the locked record is then one HTML file |
 | Context7, Trello and GitHub MCP tools | The same MCP servers configured in that agent, or `gh`; with none, say so |
 | A subagent's model and the `TOP-OK:` reason (§AGENTS) | The agent's own per-subagent model setting; with none, say so and keep large batches out of subagents |
 | `fleet` plugin, `${CLAUDE_PLUGIN_ROOT}` | `~/.agents/fleet/`, installed by `install-skills.mjs` |

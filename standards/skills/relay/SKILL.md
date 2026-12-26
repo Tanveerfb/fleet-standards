@@ -295,7 +295,9 @@ Report, in this order and briefly:
 4. **What is the user's call** — anything flagged as the previous agent's
    invention, any open question the previous session raised, a rules copy that is
    behind the master, a studio credit not yet asked about (Step 7), and the open runs' `YOU`
-   rows by id, the ones that hold other work first.
+   rows by id, the ones that hold other work first. **On a client project** (`Options:
+   client`), each page still waiting for the owner's keep, change or revert, and each open
+   `client-review` row: nothing goes to the client before those.
 
 **Then stop and wait.** Do not start the entry point. After a compact or a resume with a
 request of the owner's already waiting, the report comes first and the request is handled
