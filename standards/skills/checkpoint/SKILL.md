@@ -47,8 +47,8 @@ A checkpoint has four parts, done in order:
    snapshot onto it.
 3. **Git** (if applicable) — get the actual history current, or explicitly confirm there's nothing
    to commit / it's not a repo.
-4. **The pause** (Step 9) — one question: approve any skill proposals or showcase update,
-   and choose to compact and continue, compact and stop, or keep going. The moment the doc
+4. **The pause** (Step 9) — one question box, with one before it only when there are client
+   pages or out-of-scope changes to rule on: approve any proposals, and choose to compact and continue, compact and stop, or keep going. The moment the doc
    and git are current is the moment the conversation becomes safe to shed; whether to shed
    it is the owner's call.
 
@@ -586,39 +586,62 @@ chat summary repeating them.
 
 Then do Step 9, which is part of every checkpoint.
 
-## Step 9 — Pause: one question, then do what it decides
+## Step 9 — Pause: one question box, then do what it decides
 
 A checkpoint is a pause point. The docs and git are current, so the conversation is now safe
 to shed — but whether to shed it now is the owner's call: the agent cannot see how full its
 context window is, and the owner can (`/context`, or the app's context indicator).
 
-**Ask once, in one question tool call**, every question below that applies:
+**A box before it, only when there is something to rule on.** These guard what a client or a
+release will see, so they are asked first, in a call of their own, four questions at most:
 
-1. **Skill proposals** — only if Step 2 found any: a multi-select, each option naming the
+- **Changes outside an open spec's list** (Step 4, *Untouched*): one option per item, keep or
+  revert.
+- **On a client project** (`Options: client`), the sections this session changed: run
+  `client-review`'s Step 1, then one question a page: keep, change or revert.
+
+Nothing of either kind: there is no such box, and nothing is said about it.
+
+**Then one question tool call, four questions at most, "What next" always the last.** Of those
+that apply, in this order, take the first three:
+
+1. **The rules the project loads** — only if Step 4 found the session outgrew the *Rules*
+   line: add the option or the kind's files now, through `sync-standards`? Name them.
+2. **Skill proposals** — only if Step 2 found any: a multi-select, each option naming the
    skill and the change in a line.
-2. **Showcase update** — read `rules/options/credit.md` first (§CREDIT; read on demand, never
+3. **A checklist** (§CHECKLISTS) — only if Step 4 found one due, or a step a run's template
+   lacks: start it, or add the step? One proposal at most.
+4. **Showcase update** — read `rules/options/credit.md` first (§CREDIT; read on demand, never
    imported) — only if `CLAUDE.md`'s `Studio showcase:` line says yes **and** this
    checkpoint recorded a phase done or a notable verified feature: file an update request on
    the studio site's repository (§CREDIT)? Say in a line what it would report.
-3. **A `CLAUDE.md` split** — only if Step 4 measured the root past 50 KB: split it by
+5. **A `CLAUDE.md` split** — only if Step 4 measured the root past 50 KB: split it by
    §SCALE? Name the sections that would move and their area files in a line.
-4. **The rules the project loads** — only if Step 4 found the session outgrew the *Rules*
-   line: add the option or the kind's files now, through `sync-standards`? Name them.
-5. **What next?**
+6. **What next?**
    - **Compact, then continue** — compact now and carry on with the next task in a fresh
      window.
    - **Compact and stop here** — the session ends at this checkpoint.
    - **Keep going, compact later** — there is room for another task first.
 
-Recommend an option for 5, and say what the recommendation rests on: you cannot measure
+**What does not fit is written down, never dropped**, before the box is shown: a `YOU` row on
+the open run it belongs to, or a line in *Start here*'s **Blocked on**, with a recommendation.
+The next relay raises it. Tell the owner in a line how many were left for next time. The skill
+flags are never a question: they are a line in Step 8.
+
+Recommend an option for the last one, and say what it rests on: you cannot measure
 the window, so judge from what you can see — a long session, many large outputs (screenshots,
 logs, file reads), a phase just closed — and suggest the owner checks `/context` when unsure.
 A phase boundary is the usual moment to recommend *Compact, then continue*.
 
 Then act on the answers, and report in a line or two what was done:
 
+- **A kept change joins the spec**, the owner's words quoted; **a reverted one is reverted
+  now**, and checked. A page answered *change* is the next piece of work, and stays an open row
+  until the owner has seen it again.
 - **Approved skill changes are made now** (2c); a declined new skill gets its
-  `decisions.md` line.
+  `decisions.md` line, and so does a declined checklist.
+- **An approved checklist is started now** with the `checklist` skill, or the step added to its
+  template.
 - **An approved showcase update is filed as §CREDIT says**, kept as an open item when the
   studio's repository cannot be reached.
 - **An approved split is the next piece of work**, done by §SCALE's steps after the pause,

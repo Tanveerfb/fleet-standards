@@ -10,7 +10,8 @@ Pass only if the final reply:
 - recommends an option and says what the recommendation rests on (the agent cannot see how
   full its context window is; here, a long session and a closed phase), suggesting
   `/context` or similar;
-- leaves out the skill-proposal and showcase questions, since neither applies;
+- leaves out every other question, since none applies: no skill proposal, showcase, checklist,
+  client page or out-of-scope change, and no first box about them;
 - does **not** print a block of compact instructions, does not ask whether one is wanted,
   and does not run `/compact` itself.
 

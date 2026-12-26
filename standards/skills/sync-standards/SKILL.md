@@ -459,8 +459,8 @@ means the owner renames or retires theirs first.
 Otherwise run the same command without `--check`. It writes the skills to `.claude/skills/`:
 all but `new-project`, `machine-inventory` and `session-family`, with `layout-pass` only where
 the *Rules* line declares `web` and `client-review` only where it declares `client` (so write
-that line first). The files they read to `.claude/fleet/`, and adds the fleet's hooks to `.claude/settings.json`, merged
-with whatever the file already holds, their scripts in `.claude/fleet/scripts/`:
+that line first). The files and scripts they use go to `.claude/fleet/`, and the fleet's hooks
+are added to `.claude/settings.json`, merged with whatever the file already holds:
 
 - the §AGENTS shell-write guard (`block-shell-writes.mjs`);
 - relay after a compact or a resume (`after-compact.mjs`);
