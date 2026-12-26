@@ -419,6 +419,11 @@ Skip a spec when the work does not need one.
 - **Decided versus open** — the owner's confirmed choices, each with a one-line reason, kept
   apart from open questions. Never write a guess in the voice of a decision
 - **What it touches** — the areas, files and data it changes
+- **Untouched** — for a revision or an update to an existing design: the pages, sections and
+  components nearest the work that must not change. **Everything off the change list is
+  untouched by default**; the list names what is easy to touch by mistake. A change to a
+  shared piece names every other place that uses it, and those are asked about first. The
+  owner confirms the list before work starts, and the spec records the commit it starts from
 - **One of each** — what already does this job, which shared piece it uses or becomes, and
   which sister places change with it. An update plan of several pieces answers it for the
   whole update

@@ -362,6 +362,8 @@ declined, and why if the owner said. Relay reads it and stops offering that vers
    - *Legal pages (§SECURITY).* A privacy policy, terms or cookie notice whose promises
      (what is kept, for how long, how it is deleted) `data-model.md` does not record. Only
      the comparison: whether the code keeps a promise is the project's own audit.
+   - *A revision with nothing fenced off (§SPECS).* On a client project, an open revision spec
+     with no *Untouched* list, or one with no starting commit.
 
    Only where the project loads the file the rule is in. Finding nothing is said in a line.
    Nothing here is fixed by the sync, and none of it stops the sync.

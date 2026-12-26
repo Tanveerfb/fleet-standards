@@ -327,6 +327,12 @@ untrue or incomplete:
 - **`docs/specs/`** (§SPECS) — if this session built or advanced work from a spec, update its
   status line: `in progress`, or `built` once its done-means criteria are verified. Without a
   board, the status word in the spec is the whole record; with one, Step 6 moves the card.
+  **An open spec with an *Untouched* list:** compare the routes and components changed since
+  the commit it records (`git diff --stat <commit>`, uncommitted work included), not only this
+  session's, with its change list; a changed shared piece counts everywhere it is used. Each
+  change outside the list goes into Step 9, one option per item: **keep** (it joins the spec,
+  the owner's words quoted) or **revert**. A spec with the list and no commit gets one now:
+  the commit before its first change.
 
 **The open runs (§CHECKLISTS)**, where the project has `docs/checklists/` (or the folder its
 document map names, passed as `--dir`):
