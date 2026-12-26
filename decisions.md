@@ -648,3 +648,26 @@ Calls the agent made, for the owner to overrule:
 - **The fleet `session-family` skill is the owner's machine-wide copy without the first
   family's project names.** The owner's copy in `~/.claude/skills/` was not touched; with
   v4.1 installed both exist until the owner removes theirs.
+
+## 2026-12-26 — v4.2.0: the plan
+
+The owner planned it with Fable on 2026-12-21 and brought the three documents here; every
+earlier pick is in the *Decided* tables of `docs/specs/v4.2.md` and its two companions. Checked
+against this repository and Claude Code's documentation, the draft left four questions, all
+answered by question on 2026-12-26:
+
+- **#54: a project-wide default subagent model, and a light hook** for the top model, forks and
+  the Plan helper. Turned down: the draft's hook refusing every call that names no model. It
+  would also refuse helpers whose own definition names a cheap one. The price, told to the
+  owner: only the written rule pushes small jobs to the small tier.
+- **A checklist row's state is its heading**, its id last, its detail in a notes file. Turned
+  down: a state word on every row, the owner's own pick of 21 December; `toll-kits` had since
+  moved to headings, and the owner had asked there for checklists to stay short.
+- **Five projects prove the release**, the Tinker Together site and one client website joining
+  the owner's three. Turned down: the site alone; the three alone, which hold no website and
+  no client work.
+- **The checkpoint asks in one box of four at most**, with a box before it only for client pages
+  or out-of-scope changes. Turned down: always two boxes; never more than one.
+
+**#56 joined the release** by the agent's call: it was raised after the plan, on the owner's
+words, and the plan takes every open proposal.

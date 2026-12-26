@@ -8,23 +8,17 @@ snapshot, rewritten in place: what is true now, never a stack. **History lives i
 
 ## Start here
 
-**State:** **v4.1.0 · Satluj is released to `main`** by the 2026-11-27 checkpoint's
-`git CPR max`, as a merge pull request from the working branch
-`claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`, its name from the earlier
-release): pull request #45, merged as `d849deb`, CI green on `main`, the nine proposal
-issues closed. This line and the log's *Released* item came in the checkpoint's follow-up
-commit, so they are on the working branch, not yet on `main`.
-**Next:** nothing is in flight. The two repositories the pilot synced
-(`tinker-together` and its admin) hold copies from before the pilot's own fixes, uncommitted
-until their owner's checkpoint there: a second sync after the plugin updates brings them the
-fixes. Other projects sync as they are next worked on; the update check now tells them.
-**Blocked on:** nothing.
-**Don't trust:** the pilot's fixes T1 to T9 have tests where they are script changes (LF
-comparison, `--credential-hook`, the leftover-file report) and are wording elsewhere; no
-sync has run since them. The update check ran live once, from this checkout, never from an
-installed plugin after a resume. `new-project` for any kind has never run. The two gates
-templates have never run in a repository. `session-family` as a fleet skill has never set a
-family up.
+**State:** **v4.2.0 is planned, nothing built** (2026-12-26): `docs/specs/v4.2.md` and its two
+companions, on the working branch `claude/new-project-mockup-zp2h2z` (local branch `v4.0.0`,
+its name from an earlier release). v4.1.0 is the released version, on `main` as `d849deb`.
+**Next:** phase 1 of `docs/specs/v4.2.md` (#55, #56, #50, #52), on the owner's go to build.
+Phase 2 opens with a proof, before any script: that `CLAUDE_CODE_SUBAGENT_MODEL` in a
+project's settings moves a general-purpose subagent.
+**Blocked on:** the owner's go to build.
+**Don't trust:** the plan's claims about Claude Code come from its documentation on
+2026-12-26, not from a test, and it says which to prove first. Eighteen projects read 4.1.0,
+so syncs have run since the pilot's fixes, but nobody reported on them here. `new-project`, the
+two gates templates and `session-family` were not seen running from here.
 **Live:** the owner follows over Remote Control as well as on the PC, answers choices in a
 line, and keeps one session going: checkpoint, compact, continue. They asked that a better
 option, where one is seen, be put to them with the question tool. Other local sessions can
@@ -112,11 +106,9 @@ plain text in `E:\Installed`. It was not opened.
 
 ## Open items
 
-1. **The owner's machine-wide `session-family` skill** (`~/.claude/skills/session-family/`)
-   now has a fleet twin. Removing the machine-wide one, once the plugin is updated, is the
-   owner's.
-2. **Sync the two pilot repositories again** after the plugin updates, to pick up T1 to T9;
-   it is also the first test of those fixes.
+1. **v4.2.0's five proof syncs** (`docs/specs/v4.2.md`), each in the project's own session.
+2. **Two projects the update check told have not synced:** `brainstack` (4.0.0) and
+   `tanveersingh` (3.8.0).
 3. **G6 was not picked:** relay's credential-hook check is wrong on a husky project, and in
    a cloud session would switch husky off (`docs/specs/v4.1.md`).
 4. **This repository's own `checks.yml` pins `checkout` and `setup-node` at v4.4.0**; the
@@ -139,7 +131,8 @@ plain text in `E:\Installed`. It was not opened.
 - CI: success on the working branch at `0bc80a7`, the last push before the release commits.
 - **All seventeen evals, with the plugin: 1.00** on the skills as released.
 - Two real syncs, by the project's own session, on the owner's answers.
-- The update check fetched `main`'s version from GitHub and cached it (4.0.0 at the time).
+- The update check fetched `main`'s version from GitHub and cached it (4.0.0 at the time). On
+  2026-12-26 its record named thirteen projects it had told about 4.1.0.
 - The banner renders with `v4.1.0` and ਸਤਲੁਜ intact (seen in the browser).
 - The sizes in *Current state*, by `wc -c`; the README's two size claims corrected to match.
 - The branch merges into `main` cleanly (`git merge-tree`, before the release commits).
@@ -147,8 +140,6 @@ plain text in `E:\Installed`. It was not opened.
 **Assumed, not verified:**
 - That the pilot's fixes behave on a real project; that `new-project`, the gates templates
   and `session-family` work as written.
-- That the update check speaks from an installed plugin on a resumed session: tested by
-  script, not seen in a session.
 - Nine of the twelve checkpoint and relay findings were built from the auditor's line
   references; each was read against the skill text as it was fixed, none by a run.
 
