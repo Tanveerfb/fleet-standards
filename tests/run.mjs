@@ -7,34 +7,74 @@
 // No dependencies. Needs git and a POSIX sh (Git for Windows has one). Prints one line per
 // check and exits 1 if any failed. Behaviour evals (does an agent follow the skills?) are a
 // separate, paid suite: standards/evals/README.md.
+//
+// It runs in parts, side by side: this file once per name in PARALLEL (FLEET_TEST_PART), once
+// more for every other section ("rest"), and each file in tests/parts/. Every part has a
+// scratch folder of its own. One part alone:
+//
+//   FLEET_TEST_PART="Skill copies" node tests/run.mjs
+//   node tests/parts/<name>.mjs
 
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import * as lib from "./lib.mjs";
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const S = join(repo, "standards");
-const read = (p) => readFileSync(join(repo, p), "utf8");
-const scratch = mkdtempSync(join(tmpdir(), "fleet-checks-"));
+const { repo, S, read, scratch, run, silent } = lib;
 
-let failed = 0;
-function check(name, pass, why = "") {
-  if (pass) console.log(`ok   ${name}`);
-  else {
-    failed++;
-    console.log(`FAIL ${name}${why ? ` — ${why}` : ""}`);
-  }
+// The sections that start many processes, by the first words of their titles.
+const PARALLEL = [
+  "Credential hook",
+  "Relay after compact",
+  "Startup check",
+  "Shell-write hook: Bash refusals",
+  "Shell-write hook: Bash, allowed",
+  "Shell-write hook: PowerShell",
+  "Skill copies",
+  "Fleet-wide report",
+  "Install for other agents",
+];
+const part = process.env.FLEET_TEST_PART;
+if (!part) {
+  rmSync(scratch, { recursive: true, force: true });
+  const partsDir = join(repo, "tests", "parts");
+  const files = existsSync(partsDir) ? readdirSync(partsDir).filter((f) => f.endsWith(".mjs")) : [];
+  const start = (file, name) =>
+    new Promise((done) => {
+      const child = spawn("node", [file], { env: { ...process.env, FLEET_TEST_PART: name }, stdio: ["ignore", "pipe", "pipe"] });
+      let out = "";
+      child.stdout.on("data", (d) => (out += d));
+      child.stderr.on("data", (d) => (out += d));
+      child.on("error", (e) => done({ name, out: `${out}\nFAIL ${name} — ${e.message}\n`, code: 1 }));
+      child.on("close", (code) => done({ name, out, code }));
+    });
+  const results = await Promise.all([
+    ...["rest", ...PARALLEL].map((name) => start(fileURLToPath(import.meta.url), name)),
+    ...files.map((f) => start(join(partsDir, f), f)),
+  ]);
+  // A part that printed no check at all did not run: a renamed section, or a crash.
+  const empty = results.filter((r) => !/^ok   /m.test(r.out));
+  for (const r of results) process.stdout.write(r.out);
+  for (const r of empty) console.log(`FAIL the part "${r.name}" ran no check`);
+  const bad = results.filter((r) => r.code !== 0 || empty.includes(r));
+  const failures = results.reduce((n, r) => n + (r.out.match(/^FAIL /gm)?.length ?? 0), 0);
+  console.log(bad.length ? `\n${failures + empty.length} check(s) failed, in: ${bad.map((r) => r.name).join(", ")}.` : "\nAll checks passed.");
+  process.exit(bad.length ? 1 : 0);
 }
+
+// A section outside this part is skipped where it is a block, and says nothing where not.
+let active = true;
 function section(title) {
-  console.log(`\n# ${title}`);
+  const own = PARALLEL.find((name) => title.startsWith(name)) ?? "rest";
+  active = own === part;
+  if (active) lib.section(title);
+  return active;
 }
-const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: "utf8", ...opts });
-// A hook that says nothing on purpose exits 0; one that crashed also says nothing, so a
-// silence check that ignores the exit status passes on a crash (audit B9).
-const silent = (result) => result.stdout === "" && result.status === 0;
+const check = (...args) => {
+  if (active) lib.check(...args);
+};
 
 /** Every git-tracked file, so ignored and generated files never count. */
 const tracked = run("git", ["-C", repo, "ls-files", "-z"]).stdout.split("\0").filter(Boolean);
@@ -174,8 +214,7 @@ for (const f of tracked.filter((p) => p.endsWith(".md"))) {
 check("every Markdown file's links and comments", true);
 
 // ---------------------------------------------------------------------------------------------
-section("Credential hook (standards/templates/pre-commit)");
-{
+if (section("Credential hook (standards/templates/pre-commit)")) {
   const dir = join(scratch, "hook");
   mkdirSync(dir);
   run("git", ["init", "-q", dir]);
@@ -245,8 +284,7 @@ section("CI templates (standards/templates/gates*.yml)");
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Relay after compact (standards/scripts/after-compact.mjs)");
-{
+if (section("Relay after compact (standards/scripts/after-compact.mjs)")) {
   const script = join(S, "scripts", "after-compact.mjs");
   const project = (name, files = {}) => {
     const dir = join(scratch, name);
@@ -297,8 +335,7 @@ section("Relay after compact (standards/scripts/after-compact.mjs)");
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Startup check (standards/scripts/check-rules-version.mjs)");
-{
+if (section("Startup check (standards/scripts/check-rules-version.mjs)")) {
   const script = join(S, "scripts", "check-rules-version.mjs");
   const rules = (dir, v) => {
     mkdirSync(dir, { recursive: true });
@@ -459,10 +496,9 @@ section("The Rules line reader (standards/scripts/rules-line.mjs)");
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Shell-write hook (standards/scripts/block-shell-writes.mjs)");
-{
-  const script = join(S, "scripts", "block-shell-writes.mjs");
-  const hook = (command, tool = "Bash") => run("node", [script], { input: JSON.stringify({ tool_name: tool, tool_input: { command } }) });
+const guard = join(S, "scripts", "block-shell-writes.mjs");
+const hook = (command, tool = "Bash") => run("node", [guard], { input: JSON.stringify({ tool_name: tool, tool_input: { command } }) });
+if (section("Shell-write hook: Bash refusals (standards/scripts/block-shell-writes.mjs)")) {
   const blocked = {
     "python -c": `python3 -c "open('a','w').write('x')"`,
     "python with combined flags": "python -Bc 'print(1)'",
@@ -519,6 +555,8 @@ section("Shell-write hook (standards/scripts/block-shell-writes.mjs)");
     const r = hook(command);
     check(`blocks: ${label}`, r.status === 2 && r.stderr.includes("§AGENTS"), `exit ${r.status}`);
   }
+}
+if (section("Shell-write hook: Bash, allowed")) {
   const allowed = {
     "a heredoc commit message that mentions both": "git commit -F - <<'EOF'\nfeat: no python -c > never node -e\nEOF",
     "a heredoc commit message, output discarded": "git commit -q -F - <<EOF > /dev/null\nmsg\nEOF",
@@ -554,7 +592,8 @@ section("Shell-write hook (standards/scripts/block-shell-writes.mjs)");
     const r = hook(command);
     check(`allows: ${label}`, r.status === 0, `exit ${r.status}: ${r.stderr.trim()}`);
   }
-
+}
+if (section("Shell-write hook: PowerShell")) {
   // PowerShell is the primary shell on Windows and was not guarded at all before v4.
   const blockedPs = {
     "node -e": "node -e 1",
@@ -604,12 +643,11 @@ section("Shell-write hook (standards/scripts/block-shell-writes.mjs)");
   }
   check("ignores other tools", hook("python -c 1", "Write").status === 0);
   check("the plugin registers it for both shells", read("standards/hooks/hooks.json").includes('"matcher": "Bash|PowerShell"'));
-  check("unreadable input: fails open", run("node", [script], { input: "{not json" }).status === 0);
+  check("unreadable input: fails open", run("node", [guard], { input: "{not json" }).status === 0);
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Skill copies (standards/scripts/copy-skills-to-project.mjs)");
-{
+if (section("Skill copies (standards/scripts/copy-skills-to-project.mjs)")) {
   const script = join(S, "scripts", "copy-skills-to-project.mjs");
   const project = join(scratch, "project");
   mkdirSync(project);
@@ -809,8 +847,7 @@ section("Every registered hook names a script that exists");
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Fleet-wide report (standards/scripts/sync-rules.mjs)");
-{
+if (section("Fleet-wide report (standards/scripts/sync-rules.mjs)")) {
   const script = join(S, "scripts", "sync-rules.mjs");
   const projects = join(scratch, "projects");
   const make = (name, version, claude) => {
@@ -839,8 +876,7 @@ section("Fleet-wide report (standards/scripts/sync-rules.mjs)");
 }
 
 // ---------------------------------------------------------------------------------------------
-section("Install for other agents (standards/scripts/install-skills.mjs)");
-{
+if (section("Install for other agents (standards/scripts/install-skills.mjs)")) {
   const script = join(S, "scripts", "install-skills.mjs");
   const home = join(scratch, "home");
   mkdirSync(home);
@@ -868,6 +904,4 @@ section("Install for other agents (standards/scripts/install-skills.mjs)");
   check("no terminal: a differing skill is skipped and said", noTerminal.status === 0 && noTerminal.stdout.includes("skipped (no terminal") && readFileSync(join(home, ".agents", "skills", "relay", "SKILL.md"), "utf8") === "edited here\n", noTerminal.stdout + noTerminal.stderr);
 }
 
-rmSync(scratch, { recursive: true, force: true });
-console.log(failed ? `\n${failed} check(s) failed.` : "\nAll checks passed.");
-process.exit(failed ? 1 : 0);
+lib.finish();
