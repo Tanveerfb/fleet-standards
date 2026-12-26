@@ -172,26 +172,51 @@ async function layoutPass({ routes = null, widths = [360, 390, 820, 1024, 1440],
     // 6. Images that did not load.
     for (const img of doc.images) if ((img.currentSrc || img.src) && img.complete && !img.naturalWidth) add("broken image", `img ${clip(img.getAttribute("src"), 80)}`, "did not load");
 
+    // Has a background, or a border above or below: a box a reader sees the edge of.
+    const skinned = (el) => {
+      const s = css(el);
+      return !/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(s.backgroundColor) || ["Top", "Bottom"].some((side) => parseFloat(s[`border${side}Width`]) > 0);
+    };
+
     // 7. A section whose content starts a little off where its sisters' does. A big difference is
-    // a layout; a few pixels are a slip.
+    // a layout; a few pixels are a slip. The site's own header and footer start on the page's edge
+    // too: two more votes, so a page with two sections can still tell which is off.
+    const votes = [...doc.querySelectorAll("header,footer")]
+      .filter((e) => !e.closest("main") && shown(e))
+      .map((e) => texts.filter((t) => e.contains(t.el) && t.l >= 0).reduce((min, t) => Math.min(min, t.l), Infinity))
+      .filter(Number.isFinite)
+      .map((x) => ({ x }));
     for (const parent of new Set([...doc.querySelectorAll("section")].map((x) => x.parentElement))) {
       const lefts = [...parent.children]
         .filter((c) => c.tagName === "SECTION" && shown(c))
         .map((c) => ({ c, h: c.querySelector(HEADINGS) }))
         .filter(({ h }) => h && shown(h) && /start|left/.test(css(h).textAlign))
+        // A heading inside a card starts at the card's padding, not at the section's edge.
+        .filter(({ c, h }) => !up(h, (p) => p !== c && c.contains(p) && skinned(p)))
         .map(({ c, h }) => ({ c, h, x: h.getBoundingClientRect().left }));
+      if (!lefts.length) continue;
+      if (parent.closest("main")) lefts.push(...votes);
       if (lefts.length < 3) continue;
-      const usual = lefts.map((l) => Math.round(l.x)).sort((a, b, _all) => a - b);
+      const usual = lefts.map((l) => Math.round(l.x)).sort((a, b) => a - b);
       const most = usual.find((x) => usual.filter((y) => Math.abs(y - x) <= 1).length > usual.length / 2);
       if (most === undefined) continue;
-      for (const { h, x } of lefts) if (Math.abs(x - most) > 2 && Math.abs(x - most) <= 24) add("section off the edge", h, `starts ${px(Math.abs(x - most))}px ${x > most ? "right" : "left"} of the other sections`);
+      for (const { h, x } of lefts) if (h && Math.abs(x - most) > 2 && Math.abs(x - most) <= 24) add("section off the edge", h, `starts ${px(Math.abs(x - most))}px ${x > most ? "right" : "left"} of the other sections`);
     }
 
     // 8. A box with a background or a border touching the block beside it, where the blocks
-    // round it keep a gap (a code block against the paragraph above).
-    const framed = (el) => {
-      const s = css(el);
-      return !/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(s.backgroundColor) || ["Top", "Bottom"].some((side) => parseFloat(s[`border${side}Width`]) > 0);
+    // round it keep a gap (a code block against the paragraph above). A bare wrapper that one such
+    // box fills counts as that box: a code block often sits in one, with its copy button.
+    const boxed = (el) => {
+      for (let e = el; e; ) {
+        if (skinned(e)) return true;
+        const inside = [...e.children].filter((c) => shown(c) && !/absolute|fixed/.test(css(c).position));
+        if (inside.length !== 1 || ownText(e)) return false;
+        const outer = e.getBoundingClientRect();
+        const inner = inside[0].getBoundingClientRect();
+        if (Math.abs(outer.top - inner.top) > 1 || Math.abs(outer.bottom - inner.bottom) > 1) return false;
+        e = inside[0];
+      }
+      return false;
     };
     for (const box of all) {
       if (box.children.length < 4 || !/^(block|flow-root|flex)$/.test(css(box).display)) continue;
@@ -201,7 +226,7 @@ async function layoutPass({ routes = null, widths = [360, 390, 820, 1024, 1440],
       if (gaps.length < 3) continue;
       const middle = gaps.map((g) => g.gap).sort((x, y) => x - y)[Math.floor(gaps.length / 2)];
       if (middle < 8) continue;
-      for (const g of gaps) if (Math.abs(g.gap) < 1 && framed(g.a) !== framed(g.b)) add("blocks touching", framed(g.a) ? g.a : g.b, `0px from ${name(framed(g.a) ? g.b : g.a)}, where its neighbours keep ${Math.round(middle)}px`);
+      for (const g of gaps) if (Math.abs(g.gap) < 1 && boxed(g.a) !== boxed(g.b)) add("blocks touching", boxed(g.a) ? g.a : g.b, `0px from ${name(boxed(g.a) ? g.b : g.a)}, where its neighbours keep ${Math.round(middle)}px`);
     }
   }
 

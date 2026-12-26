@@ -100,7 +100,7 @@ and a way to see which of a project's own skills are used. Additions, and one lo
 - A project that keeps its own `checkpoint` or `relay` is told what the fleet's gained, and gets
   the scripts they run.
 
-Real syncs of three repositories by two projects' own sessions found twenty-four faults before the
+Real syncs of three repositories by two projects' own sessions found twenty-six faults before the
 release (`docs/audits/2026-12-26-pilot-4.2.md`), all fixed.
 
 ### Hooks and scripts

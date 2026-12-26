@@ -109,10 +109,12 @@ detail behind its rows.
 - **The page scripts** — `layout-pass.js` and `page-words.js` run inside a page, so Node can only
   check that they parse. After changing either, try it by hand: serve this repository
   (`python -m http.server`), open `tests/fixtures/layout/clean.html` in the built-in browser,
-  load the script with a `<script>` tag, and sweep the three fixtures. `faults.html` holds one of
-  each fault and must give eleven findings; `clean.html` must give none; `streamed.html` must give
-  one, in the content that arrives after `load`. A false finding on a real site gets its shape
-  added to `clean.html` before it is fixed. **Test with the browser pane
+  load the script with a `<script>` tag, and sweep the four fixtures. `faults.html` holds one of
+  each fault and must give eleven findings; `faults-article.html` two; `clean.html` none;
+  `streamed.html` one, in the content that arrives after `load`. A false finding on a real site
+  gets its shape added to `clean.html` before it is fixed. **A new check is tried on the page it
+  was written for, with the fault put back:** two checks passed on simple shapes made here and
+  missed both faults on the site they came from. **Test with the browser pane
   hidden too**: it then paints about once a second, which is how an owner on a phone has it.
 - **Skill copies** — `standards/scripts/copy-skills-to-project.mjs` copies the skills into a
   project for cloud sessions, rewriting `${CLAUDE_PLUGIN_ROOT}/` to `.claude/fleet/`. Keep
